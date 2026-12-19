@@ -49,7 +49,7 @@ const dadosDasPerguntas = JSON.stringify({
 	<main class="md-pagina">
 		<header class="md-abertura">
 			<a class="md-volta" href="/camila">Camila</a>
-			<h1 class="md-nome">{nome}</h1>
+			<h1 class="md-nome" style={`--letras:${nome.length}`}>{nome}</h1>
 			<div class="md-lead">
 				<h2>{abertura.pergunta}</h2>
 				{abertura.resposta.map((paragrafo) => <p>{paragrafo}</p>)}
@@ -114,6 +114,7 @@ const dadosDasPerguntas = JSON.stringify({
 
 <style>
 	.md-pagina {
+		container-type: inline-size;
 		box-sizing: border-box;
 		max-width: 1560px;
 		margin: 0 auto;
@@ -163,8 +164,10 @@ const dadosDasPerguntas = JSON.stringify({
 		grid-column: 1 / -1;
 		align-self: center;
 		padding: 4svh 0;
-		font-size: clamp(3.3rem, 11.4vw, 11.5rem);
+		/* O nome cabe sempre numa linha: a letra diminui conforme o comprimento dele. */
+		font-size: min(100cqi / (var(--letras) * 0.485), 11.5rem);
 		line-height: 0.98;
+		white-space: nowrap;
 		letter-spacing: -0.02em;
 	}
 
