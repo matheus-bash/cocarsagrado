@@ -3,6 +3,7 @@ import { Image } from 'astro:assets';
 import capaDoEbook from '../../assets/camila/capa-ebook.webp';
 import Dna from '../../components/camila/dna/Dna.astro';
 import LequeDeCartas from '../../components/camila/LequeDeCartas.astro';
+import MesaRadionica from '../../components/camila/mesa-radionica/MesaRadionica.astro';
 import Modalidades from '../../components/camila/Modalidades.astro';
 import { leques } from '../../components/camila/leques';
 import { modalidades, type Modalidade } from '../../components/camila/modalidades';
@@ -17,7 +18,8 @@ const { slug, nome, titulo, descricao, perguntas, leituras, fecho } = Astro.prop
 const [abertura, ...outras] = perguntas;
 const leque = leques[slug];
 const comDna = slug === 'theta-healing';
-const letraDoLead = leque ?? (comDna ? { letra: 0.18, entrelinha: 1.42 } : undefined);
+const comMesa = slug === 'mesa-radionica';
+const letraDoLead = leque ?? (comDna ? { letra: 0.18, entrelinha: 1.42 } : comMesa ? { letra: 0.162, entrelinha: 1.4 } : undefined);
 const servicos = await servicosDoCurumirim();
 
 // Ligado ao Curumirim, quem manda é ele: a leitura que saiu de venda lá some daqui.
@@ -58,6 +60,7 @@ const dadosDasPerguntas = JSON.stringify({
 			<h1 class="md-nome" style={`--letras:${nome.length}`}>{nome}</h1>
 			{leque && <LequeDeCartas cartas={leque.cartas} credito={leque.credito} />}
 			{comDna && <Dna />}
+			{comMesa && <MesaRadionica />}
 			<div class="md-lead" style={letraDoLead && `--letra:${letraDoLead.letra};--entrelinha:${letraDoLead.entrelinha}`}>
 				<h2>{abertura.pergunta}</h2>
 				{abertura.resposta.map((paragrafo) => <p>{paragrafo}</p>)}
@@ -191,9 +194,9 @@ const dadosDasPerguntas = JSON.stringify({
 		line-height: 1.15;
 	}
 
-	/* Ao lado das cartas ou do DNA, o texto cresce com eles (a conta da largura é a mesma) e ocupa a mesma altura. */
+	/* Ao lado das cartas, do DNA ou da mesa, o texto cresce com eles (a conta da largura é a mesma) e ocupa a mesma altura. */
 	@media (min-width: 821px) {
-		:global(:is(.lq-cartas, .dn-dna)) + .md-lead {
+		:global(:is(.lq-cartas, .dn-dna, .mr-cena)) + .md-lead {
 			align-self: center;
 			font-size: max(1em, min(13cqi, 24svh) * var(--letra));
 			line-height: var(--entrelinha);
