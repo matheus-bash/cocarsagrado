@@ -1,6 +1,7 @@
 ---
 import { Image } from 'astro:assets';
 import capaDoEbook from '../../assets/camila/capa-ebook.webp';
+import Dna from '../../components/camila/Dna.astro';
 import LequeDeCartas from '../../components/camila/LequeDeCartas.astro';
 import Modalidades from '../../components/camila/Modalidades.astro';
 import { leques } from '../../components/camila/leques';
@@ -15,6 +16,8 @@ export function getStaticPaths() {
 const { slug, nome, titulo, descricao, perguntas, leituras, fecho } = Astro.props as Modalidade;
 const [abertura, ...outras] = perguntas;
 const leque = leques[slug];
+const comDna = slug === 'theta-healing';
+const letraDoLead = leque ?? (comDna ? { letra: 0.18, entrelinha: 1.42 } : undefined);
 const servicos = await servicosDoCurumirim();
 
 // Ligado ao Curumirim, quem manda é ele: a leitura que saiu de venda lá some daqui.
@@ -54,7 +57,8 @@ const dadosDasPerguntas = JSON.stringify({
 			<a class="md-volta" href="/camila">Camila</a>
 			<h1 class="md-nome" style={`--letras:${nome.length}`}>{nome}</h1>
 			{leque && <LequeDeCartas cartas={leque.cartas} credito={leque.credito} />}
-			<div class="md-lead" style={leque && `--letra:${leque.letra};--entrelinha:${leque.entrelinha}`}>
+			{comDna && <Dna />}
+			<div class="md-lead" style={letraDoLead && `--letra:${letraDoLead.letra};--entrelinha:${letraDoLead.entrelinha}`}>
 				<h2>{abertura.pergunta}</h2>
 				{abertura.resposta.map((paragrafo) => <p>{paragrafo}</p>)}
 			</div>
@@ -187,9 +191,9 @@ const dadosDasPerguntas = JSON.stringify({
 		line-height: 1.15;
 	}
 
-	/* Ao lado das cartas, o texto cresce com elas (a conta da largura é a mesma) e ocupa a mesma altura. */
+	/* Ao lado das cartas ou do DNA, o texto cresce com eles (a conta da largura é a mesma) e ocupa a mesma altura. */
 	@media (min-width: 821px) {
-		:global(.lq-cartas) + .md-lead {
+		:global(:is(.lq-cartas, .dn-dna)) + .md-lead {
 			align-self: center;
 			font-size: max(1em, min(13cqi, 24svh) * var(--letra));
 			line-height: var(--entrelinha);
