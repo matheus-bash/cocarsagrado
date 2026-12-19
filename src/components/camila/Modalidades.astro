@@ -1,0 +1,69 @@
+---
+import { modalidades } from './modalidades';
+
+interface Props {
+	/** A página em que se está não aparece na lista. */
+	atual?: string;
+}
+
+const { atual } = Astro.props;
+---
+
+<nav class="cm-modalidades" aria-label="Modalidades da Camila">
+	<ul>
+		{
+			modalidades
+				.filter(({ slug }) => slug !== atual)
+				.map(({ slug, nome }) => (
+					<li>
+						<a href={`/camila/${slug}`}>{nome}</a>
+					</li>
+				))
+		}
+	</ul>
+</nav>
+
+<style>
+	.cm-modalidades {
+		box-sizing: border-box;
+		max-width: 1560px;
+		margin: 0 auto;
+		padding: clamp(56px, 11svh, 120px) clamp(24px, 6vw, 110px);
+	}
+
+	.cm-modalidades ul {
+		margin: 0;
+		padding: 0;
+		border-top: 1px solid rgb(205 190 240 / 0.28);
+		list-style: none;
+	}
+
+	.cm-modalidades a {
+		display: block;
+		padding: 0.42em 0 0.5em;
+		border-bottom: 1px solid rgb(205 190 240 / 0.28);
+		color: inherit;
+		font-family: var(--fonte-camila);
+		font-size: clamp(1.75rem, 4vw, 3.4rem);
+		line-height: 1.12;
+		text-decoration: none;
+		text-shadow: 0 2px 24px rgb(13 6 25 / 0.8);
+		transition: color 0.25s, padding-left 0.35s cubic-bezier(0.2, 0.8, 0.2, 1);
+	}
+
+	.cm-modalidades a:focus-visible {
+		outline: 2px solid #ecd08f;
+		outline-offset: 3px;
+	}
+
+	@media (hover: hover) {
+		.cm-modalidades a:hover {
+			padding-left: 0.35em;
+			color: #ecd08f;
+		}
+	}
+
+	@media (prefers-reduced-motion: reduce) {
+		.cm-modalidades a { transition: none; }
+	}
+</style>

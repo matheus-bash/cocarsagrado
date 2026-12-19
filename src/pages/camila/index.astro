@@ -1,43 +1,17 @@
 ---
-import { Font } from 'astro:assets';
 import Abertura from '../../components/camila/Abertura.astro';
-import Ceu from '../../components/camila/Ceu.astro';
+import Modalidades from '../../components/camila/Modalidades.astro';
 import BolaDeCristal from '../../components/camila/bola-de-cristal/BolaDeCristal.astro';
+import Camila from '../../layouts/Camila.astro';
 ---
 
-<!doctype html>
-<html lang="pt-BR">
-	<head>
-		<meta charset="utf-8" />
-		<meta name="viewport" content="width=device-width, initial-scale=1" />
-		<title>Camila | Cocar Sagrado</title>
-		<meta
-			name="description"
-			content="A Camila lê o baralho cigano e as cartas xamânicas, abre os registros akáshicos e conduz o Thetahealing e a mesa radiônica."
-		/>
-		<meta name="theme-color" content="#0d0619" />
-		<link rel="icon" type="image/svg+xml" href="/favicon.svg" />
-		<link rel="icon" href="/favicon.ico" />
-		<Font cssVariable="--fonte-camila" preload />
-	</head>
-	<body class="cm-pagina">
-		<Ceu />
-		<main>
-			<Abertura />
-			<BolaDeCristal />
-		</main>
-	</body>
-</html>
-
-<style is:global>
-	html:has(.cm-pagina) {
-		background: #0d0619;
-	}
-
-	.cm-pagina {
-		margin: 0;
-		overflow-x: clip;
-		color: #f3ead9;
-		-webkit-font-smoothing: antialiased;
-	}
-</style>
+<Camila
+	titulo="Camila | Cocar Sagrado"
+	descricao="A Camila lê o baralho cigano e as cartas xamânicas, abre os registros akáshicos e conduz o Thetahealing e a mesa radiônica."
+>
+	<main>
+		<Abertura />
+		<BolaDeCristal />
+	</main>
+	<Modalidades />
+</Camila>

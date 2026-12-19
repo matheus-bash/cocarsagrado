@@ -16,5 +16,14 @@ export default defineConfig({
       subsets: ['latin'],
       fallbacks: ['Georgia', 'serif'],
     },
+    {
+      provider: fontProviders.google(),
+      name: 'Alegreya',
+      cssVariable: '--fonte-camila-texto',
+      weights: ['400 700'],
+      styles: ['normal'],
+      subsets: ['latin'],
+      fallbacks: ['Georgia', 'serif'],
+    },
   ],
 });

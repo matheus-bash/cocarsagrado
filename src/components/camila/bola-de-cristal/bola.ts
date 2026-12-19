@@ -59,6 +59,8 @@ export function ligarBola(passagem: HTMLElement) {
             .fromTo(mundo, { scale: 1.12 }, { scale: 1, duration: 0.46, ease: 'power2.out' }, 0.42)
             .to({}, { duration: 0.12 }, 0.88);
 
+        gsap.fromTo(palco, { '--bc-some': '0%' }, { '--bc-some': '34%', ease: 'none', scrollTrigger: { trigger: passagem, start: 'bottom bottom', end: 'bottom 60%', scrub: true } });
+
         function rodar(agora: number) {
             quadro = requestAnimationFrame(rodar);
             if (agora - ultimo < QUADRO - 2) return;

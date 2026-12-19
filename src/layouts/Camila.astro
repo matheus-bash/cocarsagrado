@@ -1,0 +1,44 @@
+---
+import { Font } from 'astro:assets';
+import Ceu from '../components/camila/Ceu.astro';
+
+interface Props {
+	titulo: string;
+	descricao: string;
+}
+
+const { titulo, descricao } = Astro.props;
+---
+
+<!doctype html>
+<html lang="pt-BR">
+	<head>
+		<meta charset="utf-8" />
+		<meta name="viewport" content="width=device-width, initial-scale=1" />
+		<title>{titulo}</title>
+		<meta name="description" content={descricao} />
+		<meta name="theme-color" content="#0d0619" />
+		<link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+		<link rel="icon" href="/favicon.ico" />
+		<Font cssVariable="--fonte-camila" preload />
+		<Font cssVariable="--fonte-camila-texto" />
+		<slot name="head" />
+	</head>
+	<body class="cm-pagina">
+		<Ceu />
+		<slot />
+	</body>
+</html>
+
+<style is:global>
+	html:has(.cm-pagina) {
+		background: #0d0619;
+	}
+
+	.cm-pagina {
+		margin: 0;
+		overflow-x: clip;
+		color: #f3ead9;
+		-webkit-font-smoothing: antialiased;
+	}
+</style>
