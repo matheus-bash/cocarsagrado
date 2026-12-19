@@ -9,7 +9,7 @@ export default defineConfig({
   fonts: [
     {
       provider: fontProviders.google(),
-      name: 'Gloock',
+      name: 'Milonga',
       cssVariable: '--fonte-camila',
       weights: [400],
       styles: ['normal'],
