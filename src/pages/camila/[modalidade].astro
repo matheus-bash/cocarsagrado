@@ -225,14 +225,14 @@ const dadosDasPerguntas = JSON.stringify({
 
 	@media (min-width: 661px) and (max-width: 1080px) {
 		.md-cartoes > :global(*) { grid-column: span 3; }
-		.md-cartoes > :global(:last-child:nth-child(odd)) { grid-column: 1 / -1; }
+		.md-cartoes > :global(:last-child:nth-child(odd)) { grid-column: 1 / -1; justify-self: center; width: calc(50% - 12px); }
 	}
 
-	/* Três por linha; os dois que sobram dividem a última. */
+	/* Três por linha; os que sobram ficam no meio da última, do mesmo tamanho. */
 	@media (min-width: 1081px) {
 		.md-cartoes > :global(*) { grid-column: span 2; }
-		.md-cartoes > :global(:is(:last-child:nth-child(3n + 2), :nth-last-child(2):nth-child(3n + 1))) { grid-column: span 3; }
-		.md-cartoes > :global(:last-child:nth-child(3n + 1)) { grid-column: 1 / -1; }
+		.md-cartoes > :global(:nth-last-child(2):nth-child(3n + 1)) { grid-column: 2 / span 2; }
+		.md-cartoes > :global(:last-child:nth-child(3n + 1)) { grid-column: 3 / span 2; }
 	}
 
 	/* Leitura única: sem caixa, o texto dela solto no céu, do tamanho de um título. */

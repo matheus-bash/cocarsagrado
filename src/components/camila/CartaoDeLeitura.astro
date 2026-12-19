@@ -13,6 +13,9 @@ interface Props {
 
 const { slug, nome, entrega, texto, ficha, preco } = Astro.props;
 const desenho = desenhos[slug];
+const [primeiro = '', ...outros] = texto;
+// Fechados, os cartões têm todos o mesmo tamanho: o texto comprido para na terceira linha e abre no "Ler mais".
+const comprido = primeiro.length > 120;
 const [, aPartirDe, valor] = preco?.match(/^(a partir de )?(.+)$/) ?? [];
 ---
 
@@ -22,9 +25,19 @@ const [, aPartirDe, valor] = preco?.match(/^(a partir de )?(.+)$/) ?? [];
 		<path d="M20 4C21 19 25 23 40 24C25 25 21 29 20 44C19 29 15 25 0 24C15 23 19 19 20 4Z"></path>
 		<path d="M40 2C40.4 7.4 41.6 8.6 47 9C41.6 9.4 40.4 10.6 40 16C39.6 10.6 38.4 9.4 33 9C38.4 8.6 39.6 7.4 40 2Z"></path>
 	</svg>
-	<h2>{nome}</h2>
-	{texto.map((paragrafo) => <p>{paragrafo}</p>)}
-	{ficha && <p class="lc-ficha">{ficha}</p>}
+	<h2 class:list={{ 'lc-nome--longo': nome.length > 30 }}>{nome}</h2>
+	<p class:list={{ 'lc-comprido': comprido }}>{primeiro}</p>
+	{
+		(comprido || outros.length > 0 || ficha) && (
+			<details class="lc-mais">
+				<summary>Ler mais</summary>
+				{outros.map((paragrafo) => (
+					<p>{paragrafo}</p>
+				))}
+				{ficha && <p class="lc-ficha">{ficha}</p>}
+			</details>
+		)
+	}
 	<div class="lc-pe">
 		<ul class="lc-entrega">
 			{entrega.split(', ').map((parte) => <li>{parte}</li>)}
@@ -41,6 +54,8 @@ const [, aPartirDe, valor] = preco?.match(/^(a partir de )?(.+)$/) ?? [];
 		flex-direction: column;
 		overflow: hidden;
 		box-sizing: border-box;
+		/* Cabe um nome de duas linhas, três linhas de texto e o pé. */
+		min-height: calc(12.6em + 128px);
 		padding: 1.5em 1.3em 1.2em;
 		border: 1.5px solid #a9873b;
 		border-radius: 38px 14px 46px 20px / 22px 40px 18px 44px;
@@ -61,6 +76,8 @@ const [, aPartirDe, valor] = preco?.match(/^(a partir de )?(.+)$/) ?? [];
 		text-wrap: balance;
 	}
 
+	.lc-cartao .lc-nome--longo { font-size: 1.36em; }
+
 	.lc-cartao p { margin: 0; text-wrap: pretty; }
 	.lc-cartao p + p { margin-top: 0.8em; }
 
@@ -74,6 +91,31 @@ const [, aPartirDe, valor] = preco?.match(/^(a partir de )?(.+)$/) ?? [];
 		background: #a9873b;
 		clip-path: polygon(0 40%, 43px 40%, 46.5px 0, 50px 50%, 46.5px 100%, 43px 60%, 0 60%);
 	}
+
+	.lc-cartao:not(:has(.lc-mais[open])) .lc-comprido {
+		display: -webkit-box;
+		overflow: hidden;
+		-webkit-box-orient: vertical;
+		-webkit-line-clamp: 3;
+		line-clamp: 3;
+	}
+
+	.lc-mais { margin-top: 0.4em; }
+	.lc-mais[open] { margin-top: 0.8em; }
+
+	.lc-mais summary {
+		width: fit-content;
+		color: #ecd08f;
+		cursor: pointer;
+		list-style: none;
+		text-decoration: underline;
+		text-decoration-color: rgb(236 208 143 / 0.6);
+		text-underline-offset: 0.28em;
+	}
+
+	.lc-mais summary::-webkit-details-marker { display: none; }
+	.lc-mais summary:focus-visible { outline: 2px solid #ecd08f; outline-offset: 4px; }
+	.lc-mais[open] summary { display: none; }
 
 	.lc-cartao .lc-ficha { white-space: pre-line; }
 
@@ -106,6 +148,9 @@ const [, aPartirDe, valor] = preco?.match(/^(a partir de )?(.+)$/) ?? [];
 		padding-top: 1em;
 		box-sizing: border-box;
 	}
+
+	/* O "Ler mais" ocupa o lado livre do desenho. */
+	.lc-mais:not([open]) + .lc-pe { min-height: 80px; }
 
 	.lc-entrega {
 		display: flex;
