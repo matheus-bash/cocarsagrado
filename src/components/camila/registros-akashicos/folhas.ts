@@ -41,8 +41,6 @@ function altura(u: number, grosso: number, aberto: number) {
 
 /** Um lado do miolo: a página de cima, os dois cortes e a beirada. */
 function lado(sinal: 1 | -1, grosso: number, aberto: number, linha: number) {
-	if (grosso < 0.002) return;
-
 	const perfil = Array.from({ length: PASSOS + 1 }, (_, i) => {
 		const u = (i / PASSOS) ** 1.5;
 		const y = altura(u, grosso, aberto);
@@ -163,12 +161,13 @@ export function montarLivro({ abre, passou, folhas, viradas }: { abre: number; p
 	total = 0;
 
 	const noAr = folhas.filter(({ vira }) => vira > 0 && vira < 1);
-	const esquerda = (MIOLO / 2) * passou;
+	const esquerda = Math.max((MIOLO / 2) * passou, 0.002);
 	const direita = MIOLO - esquerda;
 	const aberto = suave(abre * 1.6 - 0.6);
 	const linha = viradas % 2;
 	const naDireita = folhas.some(({ vira }) => vira > 0) ? 1 - linha : linha;
-	const naEsquerda = folhas.some(({ vira }) => vira >= 1) ? 1 - linha : linha;
+	const pousou = folhas.some(({ vira }) => vira >= 1);
+	const naEsquerda = pousou ? 1 - linha : linha;
 
 	// A lombada deita enquanto a capa da frente gira e cai do outro lado.
 	const giro = Math.PI * abre;
@@ -180,7 +179,8 @@ export function montarLivro({ abre, passou, folhas, viradas }: { abre: number; p
 	tabua([-0.012, 0], deita, lombada, 1, 5, false);
 	tabua(dobra, giro, LARGURA_CAPA, 1, 4, false);
 	lado(1, direita, aberto, naDireita);
-	if (abre > 0.97) lado(-1, esquerda, 1, naEsquerda);
+	// Antes de a primeira folha pousar, do lado esquerdo só há a capa.
+	if (pousou || viradas > 0) lado(-1, esquerda, 1, naEsquerda);
 
 	const sombra: [number, number, number, number] = [0, 0, 0, 0];
 

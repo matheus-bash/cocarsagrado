@@ -4,6 +4,11 @@ import { ligarLivro, type Estado } from './livro';
 /** Folhas que passam correndo quando o livro abre. */
 const DE_ENTRADA = 7;
 
+/** Em segundos: quando a primeira sai, quanto cada uma leva e o espaço entre elas. O miolo da esquerda só cresce depois que a primeira pousa. */
+const PRIMEIRA = 1.5;
+const VIRADA = 1.15;
+const ENTRE_FOLHAS = 0.2;
+
 /** Segundos entre uma folha e outra, com o livro já aberto. */
 const PAUSA = 5.5;
 
@@ -36,16 +41,16 @@ export function abrirLivro(cena: HTMLElement) {
 		const entrada = gsap.timeline({ paused: true });
 
 		entrada
-			.to(estado, { chega: 0, duration: 1.3, ease: 'power2.out' }, 0)
-			.to(estado, { abre: 1, duration: 1.7, ease: 'power2.inOut' }, 1.2)
-			.to(estado, { luz: 1, duration: 2.6, ease: 'sine.inOut' }, 2.5)
-			.to(estado, { passou: 1, duration: 2.2, ease: 'sine.inOut' }, 2.6);
+			.to(estado, { chega: 0, duration: 0.8, ease: 'power2.out' }, 0)
+			.to(estado, { abre: 1, duration: 1.2, ease: 'power2.inOut' }, 0.6)
+			.to(estado, { luz: 1, duration: 2.2, ease: 'sine.inOut' }, 1.6)
+			.to(estado, { passou: 1, duration: DE_ENTRADA * ENTRE_FOLHAS, ease: 'sine.out' }, PRIMEIRA + VIRADA);
 
 		for (let i = 0; i < DE_ENTRADA; i++) {
 			const folha = { vira: 0 };
 
 			estado.folhas.push(folha);
-			entrada.to(folha, { vira: 1, duration: 1.25, ease: 'sine.inOut' }, 2.45 + i * 0.2);
+			entrada.to(folha, { vira: 1, duration: VIRADA, ease: 'sine.inOut' }, PRIMEIRA + i * ENTRE_FOLHAS);
 		}
 
 		const daVez = { vira: 0 };
