@@ -1,0 +1,61 @@
+---
+import { Image } from 'astro:assets';
+import capa from '../../../assets/camila/registros-akashicos/capa.webp';
+import escrita from '../../../assets/camila/registros-akashicos/escrita.webp';
+import livro from '../../../assets/camila/registros-akashicos/livro.webp';
+import papel from '../../../assets/camila/registros-akashicos/papel.webp';
+---
+
+<div class="rk-cena" data-capa={capa.src} data-papel={papel.src} data-escrita={escrita.src}>
+	<Image class="rk-livro" src={livro} alt="Um livro antigo aberto, com a escrita em dourado e luz saindo das páginas." widths={[480, 760, livro.width]} sizes="(max-width: 820px) 92vw, 45vw" loading="eager" />
+	<canvas class="rk-tela" aria-hidden="true"></canvas>
+	<script>
+		import { abrirLivro } from './abrir';
+
+		abrirLivro(document.querySelector<HTMLElement>('.rk-cena')!);
+	</script>
+</div>
+
+<style>
+	/* Na grade da abertura, à esquerda do texto. A luz e as estrelas sobem por trás do título. */
+	.rk-cena {
+		position: relative;
+		z-index: -1;
+		grid-row: 3;
+		align-self: center;
+		width: min(105%, 92svh);
+		margin-left: -2.5%;
+	}
+
+	.rk-livro {
+		display: block;
+		width: 100%;
+		height: auto;
+	}
+
+	/* As folgas são as mesmas de FOLGA, em livro.ts. */
+	.rk-tela {
+		position: absolute;
+		top: -150%;
+		left: -4%;
+		width: 108%;
+		height: 264%;
+		pointer-events: none;
+		mask-image: linear-gradient(transparent, #000 30%);
+	}
+
+	@media (prefers-reduced-motion: no-preference) {
+		/* Se o script não chegar, o livro aparece sozinho. */
+		.rk-livro { animation: rk-aparecer 0.8s 4s both; }
+		.rk-ligado .rk-livro { animation: none; opacity: 0; }
+		.rk-ligado.rk-parado .rk-livro { opacity: 1; }
+	}
+
+	@keyframes rk-aparecer {
+		from { opacity: 0; }
+	}
+
+	@media (max-width: 820px) {
+		.rk-cena { width: min(105%, 580px); margin: 0.6em max(-2.5%, (100% - 580px) / 2) 1.6em; }
+	}
+</style>

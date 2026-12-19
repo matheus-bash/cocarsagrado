@@ -7,6 +7,7 @@ import MesaRadionica from '../../components/camila/mesa-radionica/MesaRadionica.
 import Modalidades from '../../components/camila/Modalidades.astro';
 import { leques } from '../../components/camila/leques';
 import { modalidades, type Modalidade } from '../../components/camila/modalidades';
+import RegistrosAkashicos from '../../components/camila/registros-akashicos/RegistrosAkashicos.astro';
 import Camila from '../../layouts/Camila.astro';
 import { precoDoServico, servicosDoCurumirim } from '../../lib/curumirim';
 
@@ -17,9 +18,14 @@ export function getStaticPaths() {
 const { slug, nome, titulo, descricao, perguntas, leituras, fecho } = Astro.props as Modalidade;
 const [abertura, ...outras] = perguntas;
 const leque = leques[slug];
-const comDna = slug === 'theta-healing';
-const comMesa = slug === 'mesa-radionica';
-const letraDoLead = leque ?? (comDna ? { letra: 0.18, entrelinha: 1.42 } : comMesa ? { letra: 0.162, entrelinha: 1.4 } : undefined);
+// As modalidades que abrem com uma cena própria, e a letra do texto ao lado dela (a mesma conta dos leques).
+const cenas: Partial<Record<string, { Cena: typeof Dna; letra: number; entrelinha: number }>> = {
+	'theta-healing': { Cena: Dna, letra: 0.18, entrelinha: 1.42 },
+	'registros-akashicos': { Cena: RegistrosAkashicos, letra: 0.172, entrelinha: 1.42 },
+	'mesa-radionica': { Cena: MesaRadionica, letra: 0.162, entrelinha: 1.4 },
+};
+const cena = cenas[slug];
+const letraDoLead = leque ?? cena;
 const servicos = await servicosDoCurumirim();
 
 // Ligado ao Curumirim, quem manda é ele: a leitura que saiu de venda lá some daqui.
@@ -59,8 +65,7 @@ const dadosDasPerguntas = JSON.stringify({
 			<a class="md-volta" href="/camila">Camila</a>
 			<h1 class="md-nome" style={`--letras:${nome.length}`}>{nome}</h1>
 			{leque && <LequeDeCartas cartas={leque.cartas} credito={leque.credito} />}
-			{comDna && <Dna />}
-			{comMesa && <MesaRadionica />}
+			{cena && <cena.Cena />}
 			<div class="md-lead" style={letraDoLead && `--letra:${letraDoLead.letra};--entrelinha:${letraDoLead.entrelinha}`}>
 				<h2>{abertura.pergunta}</h2>
 				{abertura.resposta.map((paragrafo) => <p>{paragrafo}</p>)}
@@ -194,9 +199,9 @@ const dadosDasPerguntas = JSON.stringify({
 		line-height: 1.15;
 	}
 
-	/* Ao lado das cartas, do DNA ou da mesa, o texto cresce com eles (a conta da largura é a mesma) e ocupa a mesma altura. */
+	/* Ao lado das cartas, do DNA, do livro ou da mesa, o texto cresce com eles (a conta da largura é a mesma) e ocupa a mesma altura. */
 	@media (min-width: 821px) {
-		:global(:is(.lq-cartas, .dn-dna, .mr-cena)) + .md-lead {
+		:global(:is(.lq-cartas, .dn-dna, .rk-cena, .mr-cena)) + .md-lead {
 			align-self: center;
 			font-size: max(1em, min(13cqi, 24svh) * var(--letra));
 			line-height: var(--entrelinha);
