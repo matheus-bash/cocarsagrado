@@ -1,0 +1,162 @@
+---
+import { Image } from 'astro:assets';
+import { desenhos } from './desenhos';
+
+interface Props {
+	slug: string;
+	nome: string;
+	entrega: string;
+	texto: string[];
+	ficha?: string | null;
+	preco?: string | null;
+}
+
+const { slug, nome, entrega, texto, ficha, preco } = Astro.props;
+const desenho = desenhos[slug];
+const [, aPartirDe, valor] = preco?.match(/^(a partir de )?(.+)$/) ?? [];
+---
+
+<article class="lc-cartao" id={slug}>
+	{desenho && <Image class:list={['lc-desenho', { 'lc-desenho--leque': desenho === desenhos['baralho-cigano'] }]} src={desenho} alt="" width={400} />}
+	<svg class="lc-brilho" viewBox="0 0 48 48" aria-hidden="true">
+		<path d="M20 4C21 19 25 23 40 24C25 25 21 29 20 44C19 29 15 25 0 24C15 23 19 19 20 4Z"></path>
+		<path d="M40 2C40.4 7.4 41.6 8.6 47 9C41.6 9.4 40.4 10.6 40 16C39.6 10.6 38.4 9.4 33 9C38.4 8.6 39.6 7.4 40 2Z"></path>
+	</svg>
+	<h2>{nome}</h2>
+	{texto.map((paragrafo) => <p>{paragrafo}</p>)}
+	{ficha && <p class="lc-ficha">{ficha}</p>}
+	<div class="lc-pe">
+		<ul class="lc-entrega">
+			{entrega.split(', ').map((parte) => <li>{parte}</li>)}
+		</ul>
+		{valor && <p class="lc-preco">{aPartirDe && <small>a partir de</small>}{valor}</p>}
+	</div>
+</article>
+
+<style>
+	.lc-cartao {
+		position: relative;
+		isolation: isolate;
+		display: flex;
+		flex-direction: column;
+		overflow: hidden;
+		box-sizing: border-box;
+		padding: 1.5em 1.3em 1.2em;
+		border: 1.5px solid #a9873b;
+		border-radius: 38px 14px 46px 20px / 22px 40px 18px 44px;
+		background:
+			radial-gradient(circle at 100% 100%, rgb(236 208 143 / 0.34), rgb(190 140 220 / 0.22) 30%, rgb(150 100 210 / 0.1) 55%, transparent 80%),
+			rgb(24 11 46 / 0.94);
+		scroll-margin-top: 24px;
+	}
+
+	.lc-cartao:target { border-color: #ecd08f; }
+
+	.lc-cartao h2 {
+		margin: 0 0 0.4em;
+		font-family: var(--fonte-camila);
+		font-size: 1.6em;
+		font-weight: 400;
+		line-height: 1.12;
+		text-wrap: balance;
+	}
+
+	.lc-cartao p { margin: 0; text-wrap: pretty; }
+	.lc-cartao p + p { margin-top: 0.8em; }
+
+	/* O risco dourado com o losango na ponta. */
+	.lc-cartao h2::before {
+		content: '';
+		display: block;
+		width: 50px;
+		height: 7px;
+		margin-bottom: 11px;
+		background: #a9873b;
+		clip-path: polygon(0 40%, 43px 40%, 46.5px 0, 50px 50%, 46.5px 100%, 43px 60%, 0 60%);
+	}
+
+	.lc-cartao .lc-ficha { white-space: pre-line; }
+
+	/* Encostado no canto e da altura do pé do cartão, pra não passar por trás do texto. */
+	.lc-desenho {
+		position: absolute;
+		z-index: -1;
+		right: -22px;
+		bottom: -24px;
+		width: 190px;
+		height: 178px;
+		object-fit: contain;
+		object-position: center bottom;
+		opacity: 0.72;
+	}
+
+	/* O cabo do leque fica pra fora: aparece só a renda. */
+	.lc-desenho--leque {
+		transform: translate(44px, 44px) scale(1.25);
+		transform-origin: 100% 100%;
+	}
+
+	.lc-pe {
+		display: flex;
+		flex-direction: column;
+		justify-content: flex-end;
+		gap: 0.8em;
+		min-height: 128px;
+		margin-top: auto;
+		padding-top: 1em;
+		box-sizing: border-box;
+	}
+
+	.lc-entrega {
+		display: flex;
+		flex-wrap: wrap;
+		gap: 6px;
+		margin: 0;
+		padding: 0;
+		list-style: none;
+	}
+
+	.lc-entrega li {
+		padding: 0.2em 0.8em 0.28em;
+		border-radius: 10px 4px;
+		background: rgb(62 44 70 / 0.88);
+		color: #ecd08f;
+		font-size: 0.84em;
+		font-weight: 700;
+	}
+
+	.lc-cartao .lc-preco {
+		margin: 0;
+		color: #ecd08f;
+		font-family: var(--fonte-camila);
+		font-size: 1.9em;
+		line-height: 1;
+	}
+
+	.lc-preco small { display: block; margin-bottom: 0.3em; font-family: var(--fonte-camila-texto); font-size: 0.48em; }
+
+	.lc-brilho {
+		position: absolute;
+		top: 15px;
+		right: 18px;
+		width: 30px;
+		fill: #f5e0a4;
+		filter: drop-shadow(0 0 5px rgb(245 224 164 / 0.9));
+	}
+
+	@media (prefers-reduced-motion: no-preference) {
+		.lc-brilho path {
+			transform-box: fill-box;
+			transform-origin: center;
+			animation: lc-cintilar 4.5s ease-in-out infinite;
+		}
+
+		.lc-brilho path + path { animation-delay: -2.2s; }
+		.lc-cartao:nth-child(3n + 2) .lc-brilho path:first-of-type { animation-delay: -1.4s; }
+		.lc-cartao:nth-child(3n) .lc-brilho path:first-of-type { animation-delay: -3.1s; }
+	}
+
+	@keyframes lc-cintilar {
+		50% { opacity: 0.35; transform: scale(0.72); }
+	}
+</style>

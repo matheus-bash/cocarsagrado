@@ -1,6 +1,7 @@
 ---
 import { Image } from 'astro:assets';
 import capaDoEbook from '../../assets/camila/capa-ebook.webp';
+import CartaoDeLeitura from '../../components/camila/CartaoDeLeitura.astro';
 import Dna from '../../components/camila/dna/Dna.astro';
 import LequeDeCartas from '../../components/camila/LequeDeCartas.astro';
 import MesaRadionica from '../../components/camila/mesa-radionica/MesaRadionica.astro';
@@ -46,10 +47,7 @@ const aVenda = leituras.flatMap(({ slug, nome, entrega, texto }) => {
 	];
 });
 
-const uma = aVenda.length === 1;
-// O texto da leitura única vai do tamanho de um título; o comprido, um pouco menor.
-const longa = uma && aVenda[0].texto.join('').length > 110;
-const nomeDaModalidade = nome.toLowerCase();
+const unica = aVenda.length === 1 ? aVenda[0] : undefined;
 
 const dadosDasPerguntas = JSON.stringify({
 	'@context': 'https://schema.org',
@@ -78,21 +76,25 @@ const dadosDasPerguntas = JSON.stringify({
 		</header>
 
 		{
-			aVenda.length > 0 && (
-				<section class:list={['md-leituras', { 'md-leituras--uma': uma, 'md-leituras--longa': longa }]} aria-label="Leituras">
-					{aVenda.map(({ slug, nome, entrega, texto, ficha, preco }) => (
-						<article class="md-leitura" id={slug}>
-							{!(uma && nome.toLowerCase() === nomeDaModalidade) && <h2>{nome}</h2>}
-							{texto.map((paragrafo) => (
-								<p>{paragrafo}</p>
-							))}
-							{ficha && <p class="md-ficha">{ficha}</p>}
-							<p class="md-entrega">
-								<span>{entrega}</span>
-								{preco && <strong>{preco}</strong>}
-							</p>
-						</article>
+			aVenda.length > 1 && (
+				<section class="md-cartoes" aria-label="Leituras">
+					{aVenda.map((leitura) => <CartaoDeLeitura {...leitura} />)}
+				</section>
+			)
+		}
+
+		{
+			unica && (
+				<section class:list={['md-leitura', { 'md-leitura--longa': unica.texto.join('').length > 110 }]} id={unica.slug} aria-label="Leitura">
+					{unica.nome.toLowerCase() !== nome.toLowerCase() && <h2>{unica.nome}</h2>}
+					{unica.texto.map((paragrafo) => (
+						<p>{paragrafo}</p>
 					))}
+					{unica.ficha && <p class="md-ficha">{unica.ficha}</p>}
+					<p class="md-entrega">
+						<span>{unica.entrega}</span>
+						{unica.preco && <strong>{unica.preco}</strong>}
+					</p>
 				</section>
 			)
 		}
@@ -213,51 +215,59 @@ const dadosDasPerguntas = JSON.stringify({
 		}
 	}
 
-	.md-leituras {
+	.md-cartoes {
 		display: grid;
 		grid-template-columns: repeat(6, minmax(0, 1fr));
-		gap: 18px;
+		gap: 24px;
 	}
 
-	.md-leitura {
-		display: flex;
-		flex-direction: column;
-		padding: 1.5em 1.5em 1.25em;
-		border: 1px solid rgb(205 190 240 / 0.22);
-		border-radius: 12px;
-		background: rgb(19 9 38 / 0.82);
-		scroll-margin-top: 24px;
-	}
-
-	.md-leituras > * { grid-column: 1 / -1; }
+	.md-cartoes > :global(*) { grid-column: 1 / -1; }
 
 	@media (min-width: 661px) and (max-width: 1080px) {
-		.md-leituras > * { grid-column: span 3; }
-		.md-leituras > :last-child:nth-child(odd) { grid-column: 1 / -1; }
+		.md-cartoes > :global(*) { grid-column: span 3; }
+		.md-cartoes > :global(:last-child:nth-child(odd)) { grid-column: 1 / -1; }
 	}
 
 	/* Três por linha; os dois que sobram dividem a última. */
 	@media (min-width: 1081px) {
-		.md-leituras > * { grid-column: span 2; }
-		.md-leituras > :is(:last-child:nth-child(3n + 2), :nth-last-child(2):nth-child(3n + 1)) { grid-column: span 3; }
-		.md-leituras > :last-child:nth-child(3n + 1) { grid-column: 1 / -1; }
+		.md-cartoes > :global(*) { grid-column: span 2; }
+		.md-cartoes > :global(:is(:last-child:nth-child(3n + 2), :nth-last-child(2):nth-child(3n + 1))) { grid-column: span 3; }
+		.md-cartoes > :global(:last-child:nth-child(3n + 1)) { grid-column: 1 / -1; }
 	}
 
-	.md-leitura:target { border-color: #ecd08f; }
+	/* Leitura única: sem caixa, o texto dela solto no céu, do tamanho de um título. */
+	.md-leitura {
+		padding-top: clamp(24px, 6svh, 70px);
+		font-size: 1.1em;
+		scroll-margin-top: 24px;
+		text-shadow: 0 2px 30px rgb(13 6 25 / 0.85);
+	}
 
 	.md-leitura h2 {
 		margin-bottom: 0.5em;
+		color: #ecd08f;
 		font-size: 1.6em;
 		line-height: 1.12;
 	}
 
-	.md-ficha { white-space: pre-line; }
+	.md-leitura p:not(.md-ficha, .md-entrega) {
+		font-family: var(--fonte-camila);
+		font-size: clamp(2rem, 4.5vw, 4.3rem);
+		line-height: 1.14;
+		letter-spacing: -0.01em;
+		text-wrap: balance;
+	}
+
+	.md-leitura--longa p:not(.md-ficha, .md-entrega) { font-size: clamp(1.7rem, 3.3vw, 3.2rem); line-height: 1.2; }
+
+	.md-pagina .md-ficha { max-width: 44em; margin-top: 1.4em; white-space: pre-line; }
 
 	/* Uma pílula só, na largura toda, dividida entre o que houver. */
 	.md-pagina .md-entrega {
 		display: flex;
-		margin-top: auto;
-		padding-top: 1.3em;
+		margin-top: clamp(28px, 5svh, 52px);
+		padding-top: clamp(22px, 3.6svh, 34px);
+		border-top: 1px solid rgb(236 208 143 / 0.6);
 		font-size: 0.92em;
 		line-height: 1.2;
 		text-shadow: none;
@@ -275,47 +285,13 @@ const dadosDasPerguntas = JSON.stringify({
 	}
 
 	.md-entrega > * + * { border-left: 0; }
-	.md-entrega > :first-child { border-top-left-radius: 2em; border-bottom-left-radius: 2em; }
-	.md-entrega > :last-child { border-top-right-radius: 2em; border-bottom-right-radius: 2em; }
-	.md-entrega > :first-child { padding-left: 0.8em; }
-	.md-entrega > :last-child { padding-right: 0.8em; }
+	.md-entrega > :first-child { padding-left: 0.8em; border-top-left-radius: 2em; border-bottom-left-radius: 2em; }
+	.md-entrega > :last-child { padding-right: 0.8em; border-top-right-radius: 2em; border-bottom-right-radius: 2em; }
 	.md-entrega strong { color: #ecd08f; }
 
-	/* Leitura única: sem caixa, o texto dela solto no céu. */
-	.md-leituras--uma { padding-top: clamp(24px, 6svh, 70px); }
-
-	.md-leituras--uma .md-leitura {
-		padding: 0;
-		border: 0;
-		border-radius: 0;
-		background: none;
-		font-size: 1.1em;
-		text-shadow: 0 2px 30px rgb(13 6 25 / 0.85);
-	}
-
-	.md-leituras--uma .md-leitura h2 { color: #ecd08f; }
-
-	.md-leituras--uma .md-leitura p:not(.md-ficha, .md-entrega) {
-		font-family: var(--fonte-camila);
-		font-size: clamp(2rem, 4.5vw, 4.3rem);
-		line-height: 1.14;
-		letter-spacing: -0.01em;
-		text-wrap: balance;
-	}
-
-	.md-leituras--longa .md-leitura p:not(.md-ficha, .md-entrega) { font-size: clamp(1.7rem, 3.3vw, 3.2rem); line-height: 1.2; }
-
-	.md-leituras--uma .md-leitura .md-ficha { max-width: 44em; margin-top: 1.4em; }
-
-	.md-leituras--uma .md-leitura .md-entrega {
-		margin-top: clamp(28px, 5svh, 52px);
-		padding-top: clamp(22px, 3.6svh, 34px);
-		border-top: 1px solid rgb(236 208 143 / 0.6);
-	}
-
 	@media (min-width: 821px) {
-		.md-leituras--uma .md-leitura .md-entrega { font-size: 1em; }
-		.md-leituras--uma .md-entrega > * { flex: 1 1 0; }
+		.md-pagina .md-entrega { font-size: 1em; }
+		.md-entrega > * { flex: 1 1 0; }
 	}
 
 	.md-perguntas {
