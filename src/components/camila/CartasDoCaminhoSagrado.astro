@@ -19,15 +19,18 @@ const cartas = [
 </figure>
 
 <style>
-	/* Na grade da abertura: as cartas à esquerda e o crédito à direita, no pé delas, embaixo do texto. */
-	.cs-cartas { display: contents; }
-
-	.cs-leque {
+	/* Na grade da abertura: as cartas à esquerda do texto, na mesma linha dele, e o crédito embaixo delas. */
+	.cs-cartas {
 		--largura: min(13cqi, 24svh);
 
+		display: contents;
+	}
+
+	.cs-leque {
 		display: flex;
-		grid-row: 3 / span 2;
-		align-self: start;
+		grid-row: 3;
+		align-self: center;
+		justify-self: start;
 		padding: 0 calc(var(--largura) * 0.16) calc(var(--largura) * 0.17);
 	}
 
@@ -39,17 +42,19 @@ const cartas = [
 	}
 
 	.cs-carta:nth-child(1) { --giro: -8deg; --desce: 5%; }
-	.cs-carta:nth-child(2) { --giro: 1deg; --desce: 0%; margin-left: 6%; z-index: 1; }
-	.cs-carta:nth-child(3) { --giro: 9deg; --desce: 5%; margin-left: 6%; }
+	.cs-carta:nth-child(2) { --giro: 1deg; --desce: 0%; margin-left: calc(var(--largura) * 0.12); z-index: 1; }
+	.cs-carta:nth-child(3) { --giro: 9deg; --desce: 5%; margin-left: calc(var(--largura) * 0.12); }
 	.cs-carta { transform: translateY(var(--desce)) rotate(var(--giro)); }
 
 	.cs-cartas figcaption {
-		grid-column: 2;
+		grid-column: 1;
 		grid-row: 4;
-		align-self: end;
-		padding-top: 1.2em;
+		width: calc(var(--largura) * 3.56);
+		padding-top: 1em;
 		color: #d3c4f2;
 		font-size: 0.82em;
+		text-align: center;
+		text-wrap: balance;
 	}
 
 	@media (prefers-reduced-motion: no-preference) {
@@ -64,8 +69,8 @@ const cartas = [
 	}
 
 	@media (max-width: 820px) {
-		.cs-cartas { display: block; margin: 0 0 2.2em; }
-		.cs-leque { --largura: min(27cqi, 190px); justify-content: center; }
-		.cs-cartas figcaption { text-align: center; }
+		.cs-cartas { --largura: min(27cqi, 190px); display: block; margin: 0 0 2.2em; }
+		.cs-leque { justify-content: center; }
+		.cs-cartas figcaption { width: auto; }
 	}
 </style>

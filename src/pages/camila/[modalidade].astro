@@ -185,6 +185,15 @@ const dadosDasPerguntas = JSON.stringify({
 		line-height: 1.15;
 	}
 
+	/* Ao lado das cartas, o texto cresce com elas (a conta da largura é a mesma) e ocupa a mesma altura. */
+	@media (min-width: 821px) {
+		:global(.cs-cartas) + .md-lead {
+			align-self: center;
+			font-size: max(1em, min(13cqi, 24svh) * 0.176);
+			line-height: 1.36;
+		}
+	}
+
 	.md-leituras {
 		display: grid;
 		grid-template-columns: repeat(6, minmax(0, 1fr));
