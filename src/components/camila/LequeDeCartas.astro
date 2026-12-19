@@ -1,0 +1,72 @@
+---
+import { Image } from 'astro:assets';
+import type { Leque } from './leques';
+
+type Props = Pick<Leque, 'cartas' | 'credito'>;
+
+const { cartas, credito } = Astro.props;
+---
+
+<figure class="lq-cartas">
+	<div class="lq-leque">
+		{cartas.map(({ imagem, alt }) => <Image class="lq-carta" src={imagem} alt={alt} width={430} loading="eager" />)}
+	</div>
+	<figcaption>{credito}</figcaption>
+</figure>
+
+<style>
+	/* Na grade da abertura: as cartas à esquerda do texto, na mesma linha dele, e o crédito embaixo delas. */
+	.lq-cartas {
+		--largura: min(13cqi, 24svh);
+
+		display: contents;
+	}
+
+	.lq-leque {
+		display: flex;
+		grid-row: 3;
+		align-self: center;
+		justify-self: start;
+		padding: 0 calc(var(--largura) * 0.16) calc(var(--largura) * 0.17);
+	}
+
+	.lq-carta {
+		width: var(--largura);
+		height: auto;
+		border-radius: calc(var(--largura) * 0.04);
+		box-shadow: 0 18px 40px -6px rgb(4 1 12 / 0.8), 0 0 60px rgb(150 100 255 / 0.2);
+	}
+
+	.lq-carta:nth-child(1) { --giro: -8deg; --desce: 5%; }
+	.lq-carta:nth-child(2) { --giro: 1deg; --desce: 0%; margin-left: calc(var(--largura) * 0.12); z-index: 1; }
+	.lq-carta:nth-child(3) { --giro: 9deg; --desce: 5%; margin-left: calc(var(--largura) * 0.12); }
+	.lq-carta { transform: translateY(var(--desce)) rotate(var(--giro)); }
+
+	.lq-cartas figcaption {
+		grid-column: 1;
+		grid-row: 4;
+		width: calc(var(--largura) * 3.56);
+		padding-top: 1em;
+		color: #d3c4f2;
+		font-size: 0.82em;
+		text-align: center;
+		text-wrap: balance;
+	}
+
+	@media (prefers-reduced-motion: no-preference) {
+		.lq-carta { animation: lq-cair 1.5s cubic-bezier(0.16, 0.8, 0.3, 1) both; }
+		.lq-carta:nth-child(2) { animation-delay: 0.22s; }
+		.lq-carta:nth-child(3) { animation-delay: 0.44s; }
+	}
+
+	@keyframes lq-cair {
+		from { opacity: 0; transform: translateY(-60%) rotate(calc(var(--giro) * -4)) scale(3); }
+		35% { opacity: 1; }
+	}
+
+	@media (max-width: 820px) {
+		.lq-cartas { --largura: min(27cqi, 190px); display: block; margin: 0 0 2.2em; }
+		.lq-leque { justify-content: center; }
+		.lq-cartas figcaption { width: auto; }
+	}
+</style>
