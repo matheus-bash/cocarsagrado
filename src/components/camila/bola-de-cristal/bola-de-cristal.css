@@ -1,0 +1,166 @@
+/* A seção é mais alta que a tela: o palco fica preso enquanto a página rola. */
+.bc-passagem { position: relative; height: 300svh; margin-top: -22svh; pointer-events: none; }
+.bc-palco { position: sticky; top: 0; height: 100svh; overflow: hidden; }
+.bc-moldes { position: absolute; width: 0; height: 0; }
+
+.bc-fumaca { position: absolute; inset: 0; width: 100%; height: 100%; }
+.bc-mundo { position: absolute; inset: 0; transform-origin: 50% 45%; }
+.bc-cena, .bc-enfeites { position: absolute; inset: 0; }
+.bc-cena canvas { position: absolute; left: 0; top: 0; display: block; }
+
+@media (prefers-reduced-motion: reduce) {
+    .bc-passagem { height: auto; margin-top: 0; }
+}
+
+@media (scripting: none) {
+    .bc-passagem { display: none; }
+}
+
+/* Enfeites vivos: cada um é uma peça pequena por cima da imagem da cena, movida só com transform e opacity. */
+.bc-ponto { position: absolute; width: 0; height: 0; }
+.bc-ponto i { position: absolute; display: block; }
+.bc-ponto svg { display: block; width: 100%; height: 100%; overflow: visible; }
+
+.bc-chama {
+    left: calc(var(--t) * -0.5);
+    bottom: calc(var(--t) * -0.1);
+    width: var(--t);
+    height: calc(var(--t) * 1.7);
+    transform-origin: 50% 92%;
+    will-change: transform;
+}
+
+.bc-clarao {
+    left: calc(var(--t) * -4);
+    top: calc(var(--t) * -4.8);
+    width: calc(var(--t) * 8);
+    height: calc(var(--t) * 8);
+    border-radius: 50%;
+    background: radial-gradient(closest-side, rgba(255, 200, 118, .3), rgba(255, 170, 84, .1) 46%, rgba(255, 160, 60, 0));
+    opacity: .8;
+    will-change: opacity;
+}
+
+.bc-fumo {
+    left: calc(var(--t) * -1);
+    bottom: 0;
+    width: calc(var(--t) * 2);
+    height: calc(var(--t) * 4.6);
+    transform-origin: 50% 100%;
+    opacity: .32;
+    will-change: transform, opacity;
+}
+
+.bc-brasa {
+    left: calc(var(--t) * -0.2);
+    top: calc(var(--t) * -0.2);
+    width: calc(var(--t) * 0.4);
+    height: calc(var(--t) * 0.4);
+    border-radius: 50%;
+    background: radial-gradient(closest-side, #ffe2a0, #ff8a3a 45%, rgba(255, 110, 40, 0));
+    will-change: opacity;
+}
+
+.bc-brilho {
+    left: calc(var(--t) * -0.5);
+    top: calc(var(--t) * -0.5);
+    width: var(--t);
+    height: var(--t);
+    opacity: 0;
+    will-change: transform, opacity;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+    .bc-chama { animation: bc-chama 2.3s ease-in-out infinite; }
+    .bc-clarao { animation: bc-clarao 3.1s ease-in-out infinite; }
+    .bc-fumo { opacity: 0; animation: bc-fumo 7.2s linear infinite; }
+    .bc-brasa { animation: bc-clarao 2.6s ease-in-out infinite; }
+    .bc-brilho { animation: bc-brilho 5.2s ease-in-out infinite; }
+    .bc-fiapo { animation: bc-fiapo 70s linear infinite; }
+    .bc-lume-clarao { animation: bc-respirar 4.6s ease-in-out infinite; }
+    .bc-lume-arco { animation: bc-arco 4.6s ease-in-out infinite; }
+    .bc-lume-estrela { animation: bc-cintilar 4.6s ease-in-out infinite; }
+    .bc-lume-grao { animation: bc-cair 6.9s linear infinite; }
+    .bc-parado i { animation-play-state: paused; }
+}
+
+@keyframes bc-chama {
+    0%, 100% { transform: scale(1, 1) rotate(-2deg); }
+    18% { transform: scale(.93, 1.08) rotate(3deg); }
+    36% { transform: scale(1.05, .95) rotate(-1deg); }
+    52% { transform: scale(.96, 1.11) rotate(4deg); }
+    70% { transform: scale(1.04, .97) rotate(-4deg); }
+    86% { transform: scale(.95, 1.05) rotate(1deg); }
+}
+
+@keyframes bc-clarao {
+    0%, 100% { opacity: .72; }
+    22% { opacity: 1; }
+    41% { opacity: .6; }
+    63% { opacity: .92; }
+    80% { opacity: .68; }
+}
+
+@keyframes bc-fumo {
+    0% { transform: translate3d(0, 0, 0) scale(.45, .3) rotate(0deg); opacity: 0; }
+    14% { opacity: .6; }
+    55% { opacity: .34; }
+    100% { transform: translate3d(calc(var(--t) * .9), calc(var(--t) * -3.4), 0) scale(1.5, 1.2) rotate(10deg); opacity: 0; }
+}
+
+@keyframes bc-brilho {
+    0%, 58%, 100% { transform: scale(.2) rotate(0deg); opacity: 0; }
+    74% { transform: scale(1) rotate(40deg); opacity: 1; }
+    88% { transform: scale(.3) rotate(80deg); opacity: 0; }
+}
+
+@keyframes bc-fiapo {
+    0% { transform: rotate(0deg); opacity: 0; }
+    12%, 46% { opacity: .5; }
+    30% { opacity: .22; }
+    60%, 100% { opacity: 0; }
+    100% { transform: rotate(360deg); }
+}
+
+@keyframes bc-respirar { 0%, 100% { opacity: .42; transform: scale(.94); } 46% { opacity: .95; transform: scale(1.1, 1.16); } }
+@keyframes bc-arco { 0%, 100% { opacity: .6; } 46% { opacity: 1; } }
+@keyframes bc-cintilar { 0%, 100% { opacity: .2; transform: scale(.5) rotate(0deg); } 50% { opacity: 1; transform: scale(1) rotate(22deg); } }
+@keyframes bc-cair { 0% { opacity: 0; transform: translate3d(0, 0, 0) scale(.6); } 14% { opacity: .95; } 60% { opacity: .45; } 100% { opacity: 0; transform: translate3d(var(--vai), calc(var(--bc-d) * .13), 0) scale(1); } }
+
+/* A bola: a bruma por dentro, o vidro com os brilhos e a luz do alto. */
+.bc-bola { position: absolute; left: var(--bc-x); top: var(--bc-y); width: var(--bc-d); height: var(--bc-d); font-size: var(--bc-letra); }
+.bc-bruma { position: absolute; inset: 1px; width: calc(100% - 2px); height: calc(100% - 2px); border-radius: 50%; }
+.bc-vidro { position: absolute; inset: 0; background: center / 100% 100% no-repeat; }
+.bc-vivos { position: absolute; left: 50%; top: 50%; width: 0; height: 0; }
+
+.bc-fiapo {
+    position: absolute;
+    left: calc(var(--bc-d) * -0.26);
+    top: calc(var(--bc-d) * 0.36);
+    width: calc(var(--bc-d) * 0.52);
+    height: calc(var(--bc-d) * 0.1);
+    transform-origin: 50% calc(var(--bc-d) * -0.36);
+    opacity: 0;
+    will-change: transform, opacity;
+}
+
+.bc-fiapo svg { display: block; width: 100%; height: 100%; overflow: visible; }
+
+.bc-lume { position: absolute; inset: 1px; overflow: hidden; border-radius: 50%; }
+.bc-lume i { position: absolute; display: block; }
+.bc-lume svg { display: block; width: 100%; height: 100%; overflow: visible; }
+
+.bc-lume-clarao {
+    left: 8%;
+    top: -15%;
+    width: 84%;
+    height: 42%;
+    transform-origin: 50% 36%;
+    background: radial-gradient(closest-side, rgba(255, 242, 212, .66), rgba(255, 198, 150, .36) 27%, rgba(206, 132, 214, .22) 56%, rgba(130, 110, 240, 0));
+    opacity: .62;
+    will-change: transform, opacity;
+}
+
+.bc-lume-arco { left: 0; top: 0; width: 100%; height: 50%; opacity: .85; will-change: opacity; }
+.bc-lume-estrela { width: calc(var(--bc-d) * var(--t)); height: calc(var(--bc-d) * var(--t)); margin: calc(var(--bc-d) * var(--t) * -.5); opacity: .8; will-change: transform, opacity; }
+.bc-lume-grao { width: calc(var(--bc-d) * .013); height: calc(var(--bc-d) * .013); border-radius: 50%; background: radial-gradient(closest-side, #fffbe6, rgba(255, 222, 150, .85) 40%, rgba(255, 200, 110, 0)); opacity: 0; will-change: transform, opacity; }

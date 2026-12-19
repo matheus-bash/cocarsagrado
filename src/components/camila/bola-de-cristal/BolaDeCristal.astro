@@ -1,0 +1,37 @@
+---
+import './bola-de-cristal.css';
+---
+
+<section class="bc-passagem" aria-hidden="true">
+	<div class="bc-palco">
+		<svg class="bc-moldes">
+			<defs>
+				<linearGradient id="bc-fio" x1="0" y1="1" x2="0" y2="0">
+					<stop offset="0" stop-color="#f4efe6" stop-opacity="0"></stop>
+					<stop offset=".22" stop-color="#f4efe6" stop-opacity=".8"></stop>
+					<stop offset="1" stop-color="#f4efe6" stop-opacity="0"></stop>
+				</linearGradient>
+				<filter id="bc-fumaca" x="-40%" y="-10%" width="180%" height="120%"><feGaussianBlur stdDeviation="1.6"></feGaussianBlur></filter>
+				<filter id="bc-fiapo" x="-10%" y="-40%" width="120%" height="180%"><feGaussianBlur stdDeviation="4"></feGaussianBlur></filter>
+			</defs>
+		</svg>
+		<canvas class="bc-fumaca bc-fumaca--fundo"></canvas>
+		<div class="bc-mundo">
+			<div class="bc-cena"></div>
+			<div class="bc-enfeites"></div>
+			<div class="bc-bola">
+				<canvas class="bc-bruma"></canvas>
+				<i class="bc-vidro"></i>
+				<div class="bc-vivos"></div>
+				<div class="bc-lume"></div>
+			</div>
+		</div>
+		<canvas class="bc-fumaca bc-fumaca--frente"></canvas>
+	</div>
+</section>
+
+<script>
+	import { ligarBola } from './bola';
+
+	ligarBola(document.querySelector<HTMLElement>('.bc-passagem')!);
+</script>
