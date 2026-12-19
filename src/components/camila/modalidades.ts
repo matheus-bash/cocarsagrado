@@ -294,7 +294,7 @@ export const modalidades: Modalidade[] = [
 			{
 				pergunta: 'O que são os Registros Akáshicos?',
 				resposta: [
-					'Os Registros Akáshicos guardam a memória da sua alma: de onde você vem, o que veio aprender e para onde os seus caminhos apontam. Na leitura, a Camila acessa esses registros para trazer vidas passadas, missão de alma, leitura de futuro e orientações sobre o que for visto.',
+					'Os Registros Akáshicos guardam a memória da sua alma: de onde você vem, o que veio aprender e para onde os seus caminhos apontam.',
 				],
 			},
 			{

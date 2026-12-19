@@ -46,6 +46,11 @@ const aVenda = leituras.flatMap(({ slug, nome, entrega, texto }) => {
 	];
 });
 
+const uma = aVenda.length === 1;
+// O texto da leitura única vai do tamanho de um título; o comprido, um pouco menor.
+const longa = uma && aVenda[0].texto.join('').length > 110;
+const nomeDaModalidade = nome.toLowerCase();
+
 const dadosDasPerguntas = JSON.stringify({
 	'@context': 'https://schema.org',
 	'@type': 'FAQPage',
@@ -74,10 +79,10 @@ const dadosDasPerguntas = JSON.stringify({
 
 		{
 			aVenda.length > 0 && (
-				<section class:list={['md-leituras', { 'md-leituras--uma': aVenda.length === 1 }]} aria-label="Leituras">
+				<section class:list={['md-leituras', { 'md-leituras--uma': uma, 'md-leituras--longa': longa }]} aria-label="Leituras">
 					{aVenda.map(({ slug, nome, entrega, texto, ficha, preco }) => (
 						<article class="md-leitura" id={slug}>
-							<h2>{nome}</h2>
+							{!(uma && nome.toLowerCase() === nomeDaModalidade) && <h2>{nome}</h2>}
 							{texto.map((paragrafo) => (
 								<p>{paragrafo}</p>
 							))}
@@ -248,22 +253,70 @@ const dadosDasPerguntas = JSON.stringify({
 
 	.md-ficha { white-space: pre-line; }
 
+	/* Uma pílula só, na largura toda, dividida entre o que houver. */
 	.md-pagina .md-entrega {
 		display: flex;
-		flex-wrap: wrap;
-		align-items: baseline;
-		justify-content: space-between;
-		gap: 0.2em 1em;
 		margin-top: auto;
-		padding-top: 1.1em;
-		color: #d3c4f2;
+		padding-top: 1.3em;
+		font-size: 0.92em;
+		line-height: 1.2;
+		text-shadow: none;
 	}
 
-	.md-entrega strong { color: #ecd08f; font-size: 1.16em; }
+	.md-entrega > * {
+		display: flex;
+		flex: 1 1 auto;
+		align-items: center;
+		justify-content: center;
+		padding: 0.6em 0.5em 0.68em;
+		border: 1px solid rgb(236 208 143 / 0.6);
+		background: rgb(19 9 38 / 0.6);
+		text-align: center;
+	}
 
-	.md-leituras--uma .md-leitura { padding: clamp(1.5em, 4vw, 3.2em); font-size: 1.1em; }
-	.md-leituras--uma .md-leitura h2 { font-size: clamp(2rem, 4.4vw, 3.6rem); }
-	.md-leituras--uma .md-leitura p { max-width: 44em; }
+	.md-entrega > * + * { border-left: 0; }
+	.md-entrega > :first-child { border-top-left-radius: 2em; border-bottom-left-radius: 2em; }
+	.md-entrega > :last-child { border-top-right-radius: 2em; border-bottom-right-radius: 2em; }
+	.md-entrega > :first-child { padding-left: 0.8em; }
+	.md-entrega > :last-child { padding-right: 0.8em; }
+	.md-entrega strong { color: #ecd08f; }
+
+	/* Leitura única: sem caixa, o texto dela solto no céu. */
+	.md-leituras--uma { padding-top: clamp(24px, 6svh, 70px); }
+
+	.md-leituras--uma .md-leitura {
+		padding: 0;
+		border: 0;
+		border-radius: 0;
+		background: none;
+		font-size: 1.1em;
+		text-shadow: 0 2px 30px rgb(13 6 25 / 0.85);
+	}
+
+	.md-leituras--uma .md-leitura h2 { color: #ecd08f; }
+
+	.md-leituras--uma .md-leitura p:not(.md-ficha, .md-entrega) {
+		font-family: var(--fonte-camila);
+		font-size: clamp(2rem, 4.5vw, 4.3rem);
+		line-height: 1.14;
+		letter-spacing: -0.01em;
+		text-wrap: balance;
+	}
+
+	.md-leituras--longa .md-leitura p:not(.md-ficha, .md-entrega) { font-size: clamp(1.7rem, 3.3vw, 3.2rem); line-height: 1.2; }
+
+	.md-leituras--uma .md-leitura .md-ficha { max-width: 44em; margin-top: 1.4em; }
+
+	.md-leituras--uma .md-leitura .md-entrega {
+		margin-top: clamp(28px, 5svh, 52px);
+		padding-top: clamp(22px, 3.6svh, 34px);
+		border-top: 1px solid rgb(236 208 143 / 0.6);
+	}
+
+	@media (min-width: 821px) {
+		.md-leituras--uma .md-leitura .md-entrega { font-size: 1em; }
+		.md-leituras--uma .md-entrega > * { flex: 1 1 0; }
+	}
 
 	.md-perguntas {
 		margin-top: clamp(64px, 14svh, 150px);
