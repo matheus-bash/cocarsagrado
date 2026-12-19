@@ -1,6 +1,7 @@
 ---
 import { Image } from 'astro:assets';
 import capaDoEbook from '../../assets/camila/capa-ebook.webp';
+import CartasDoCaminhoSagrado from '../../components/camila/CartasDoCaminhoSagrado.astro';
 import Modalidades from '../../components/camila/Modalidades.astro';
 import { modalidades, type Modalidade } from '../../components/camila/modalidades';
 import Camila from '../../layouts/Camila.astro';
@@ -50,6 +51,7 @@ const dadosDasPerguntas = JSON.stringify({
 		<header class="md-abertura">
 			<a class="md-volta" href="/camila">Camila</a>
 			<h1 class="md-nome" style={`--letras:${nome.length}`}>{nome}</h1>
+			{slug === 'cartas-xamanicas' && <CartasDoCaminhoSagrado />}
 			<div class="md-lead">
 				<h2>{abertura.pergunta}</h2>
 				{abertura.resposta.map((paragrafo) => <p>{paragrafo}</p>)}

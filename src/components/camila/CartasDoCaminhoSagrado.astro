@@ -1,0 +1,71 @@
+---
+import { Image } from 'astro:assets';
+import bastaoQueFala from '../../assets/camila/caminho-sagrado/bastao-que-fala.webp';
+import cocar from '../../assets/camila/caminho-sagrado/cocar.webp';
+import kokopelli from '../../assets/camila/caminho-sagrado/kokopelli.webp';
+
+const cartas = [
+	{ imagem: kokopelli, alt: 'Carta 14, Kokopelli: a figura curvada que toca flauta.' },
+	{ imagem: cocar, alt: 'Carta 26, o Cocar: um cocar de penas de perfil.' },
+	{ imagem: bastaoQueFala, alt: 'Carta 15, o Bastão que Fala: a mão que segura o bastão enfeitado.' },
+];
+---
+
+<figure class="cs-cartas">
+	<div class="cs-leque">
+		{cartas.map(({ imagem, alt }) => <Image class="cs-carta" src={imagem} alt={alt} width={430} loading="eager" />)}
+	</div>
+	<figcaption>As Cartas do Caminho Sagrado, de Jamie Sams. Ilustrações de Linda Childers.</figcaption>
+</figure>
+
+<style>
+	/* Na grade da abertura: as cartas à esquerda e o crédito à direita, no pé delas, embaixo do texto. */
+	.cs-cartas { display: contents; }
+
+	.cs-leque {
+		--largura: min(13cqi, 24svh);
+
+		display: flex;
+		grid-row: 3 / span 2;
+		align-self: start;
+		padding: 0 calc(var(--largura) * 0.16) calc(var(--largura) * 0.17);
+	}
+
+	.cs-carta {
+		width: var(--largura);
+		height: auto;
+		border-radius: calc(var(--largura) * 0.04);
+		box-shadow: 0 18px 40px -6px rgb(4 1 12 / 0.8), 0 0 60px rgb(150 100 255 / 0.2);
+	}
+
+	.cs-carta:nth-child(1) { --giro: -8deg; --desce: 5%; }
+	.cs-carta:nth-child(2) { --giro: 1deg; --desce: 0%; margin-left: 6%; z-index: 1; }
+	.cs-carta:nth-child(3) { --giro: 9deg; --desce: 5%; margin-left: 6%; }
+	.cs-carta { transform: translateY(var(--desce)) rotate(var(--giro)); }
+
+	.cs-cartas figcaption {
+		grid-column: 2;
+		grid-row: 4;
+		align-self: end;
+		padding-top: 1.2em;
+		color: #d3c4f2;
+		font-size: 0.82em;
+	}
+
+	@media (prefers-reduced-motion: no-preference) {
+		.cs-carta { animation: cs-cair 1.5s cubic-bezier(0.16, 0.8, 0.3, 1) both; }
+		.cs-carta:nth-child(2) { animation-delay: 0.22s; }
+		.cs-carta:nth-child(3) { animation-delay: 0.44s; }
+	}
+
+	@keyframes cs-cair {
+		from { opacity: 0; transform: translateY(-60%) rotate(calc(var(--giro) * -4)) scale(3); }
+		35% { opacity: 1; }
+	}
+
+	@media (max-width: 820px) {
+		.cs-cartas { display: block; margin: 0 0 2.2em; }
+		.cs-leque { --largura: min(27cqi, 190px); justify-content: center; }
+		.cs-cartas figcaption { text-align: center; }
+	}
+</style>
