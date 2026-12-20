@@ -16,17 +16,13 @@
 .bc-cena canvas { position: absolute; left: 0; top: 0; display: block; }
 
 @media (prefers-reduced-motion: no-preference) and (scripting: enabled) {
-    .bc-depois { position: sticky; bottom: 0; }
-    /* Até o script assumir (ele escreve no style), a lista não aparece por cima da tela inicial; se ele não vier, aparece. */
+    /* Mais alto que a tela, o que vem depois para com o começo à vista, e não com o fim. */
+    .bc-depois { position: sticky; bottom: min(0px, 100svh - var(--bc-altura, 0px)); }
+    /* Até o script assumir (ele escreve no style), o que vem depois não aparece por cima da tela inicial; se ele não vier, aparece. */
     .bc-depois:not([style]) { animation: bc-esperar 8s step-end; }
 }
 
 @keyframes bc-esperar { from { visibility: hidden; } to { visibility: visible; } }
-
-/* Celular deitado: a lista tem que caber na tela, porque fica parada nela. */
-@media (max-height: 480px) {
-    .bc-depois .cm-modalidades.cm-modalidades { padding-block: 8px; }
-}
 
 @media (prefers-reduced-motion: reduce) {
     .bc-passagem { height: auto; margin: 0; }

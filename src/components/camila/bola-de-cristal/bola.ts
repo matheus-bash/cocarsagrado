@@ -103,6 +103,9 @@ export function ligarBola(passagem: HTMLElement, depois: HTMLElement) {
             else gsap.ticker.remove(rodar);
         });
 
+        const altura = new ResizeObserver(() => depois.style.setProperty('--bc-altura', `${depois.offsetHeight}px`));
+
+        altura.observe(depois);
         olho.observe(passagem);
         tamanho.observe(palco);
         gsap.from(frente, { opacity: 0, duration: 1.5, ease: 'sine.inOut' });
@@ -116,6 +119,7 @@ export function ligarBola(passagem: HTMLElement, depois: HTMLElement) {
             clearTimeout(relogio);
             gsap.ticker.remove(rodar);
             olho.disconnect();
+            altura.disconnect();
         };
     });
 }

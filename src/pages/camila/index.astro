@@ -1,7 +1,11 @@
 ---
 import Abertura from '../../components/camila/Abertura.astro';
+import Carreira from '../../components/camila/Carreira.astro';
 import Modalidades from '../../components/camila/Modalidades.astro';
+import QuemE from '../../components/camila/QuemE.astro';
 import BolaDeCristal from '../../components/camila/bola-de-cristal/BolaDeCristal.astro';
+import { certificados } from '../../components/camila/certificados';
+import { livros } from '../../components/camila/livros';
 import Camila from '../../layouts/Camila.astro';
 ---
 
@@ -12,8 +16,17 @@ import Camila from '../../layouts/Camila.astro';
 	<main>
 		<Abertura />
 		<BolaDeCristal />
+		<div class="bc-depois">
+			<QuemE />
+		</div>
+		<Carreira id="livros" titulo="Livros da Camila" pecas={livros} />
+		<Carreira
+			id="certificados"
+			titulo="Certificados da Camila"
+			texto="Fez o curso de registros akáshicos em 2019, é praticante certificada de ThetaHealing desde 2020 e fez também o curso de mesa radiônica."
+			pecas={certificados}
+			deitada
+		/>
 	</main>
-	<div class="bc-depois">
-		<Modalidades />
-	</div>
+	<Modalidades />
 </Camila>

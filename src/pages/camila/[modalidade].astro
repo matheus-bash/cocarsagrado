@@ -1,6 +1,4 @@
 ---
-import { Image } from 'astro:assets';
-import capaDoEbook from '../../assets/camila/capa-ebook.webp';
 import CartaoDeLeitura from '../../components/camila/CartaoDeLeitura.astro';
 import Dna from '../../components/camila/dna/Dna.astro';
 import LequeDeCartas from '../../components/camila/LequeDeCartas.astro';
@@ -113,21 +111,6 @@ const dadosDasPerguntas = JSON.stringify({
 				))
 			}
 		</div>
-
-		{
-			slug === 'baralho-cigano' && (
-				<section class="md-ebook" id="ebook">
-					<Image src={capaDoEbook} alt="Capa do e-book O Despertar Espiritual pela Clarividência" width={420} />
-					<div>
-						<h2>O Despertar Espiritual pela Clarividência</h2>
-						<p>Um guia delicado para você despertar e desenvolver a sua clarividência. PDF, 44 páginas, gratuito.</p>
-						<a href="/downloads/ebook-clarividencia.pdf" download>
-							Baixar o e-book
-						</a>
-					</div>
-				</section>
-			)
-		}
 
 		{fecho && <p class="md-fecho" set:html={fecho.split(/(?<=\.) /).map((frase) => `<span>${frase}</span>`).join(' ')} />}
 	</main>
@@ -310,38 +293,6 @@ const dadosDasPerguntas = JSON.stringify({
 	.md-pergunta h2 { font-size: clamp(1.65rem, 2.5vw, 2.5rem); line-height: 1.14; }
 	.md-pergunta p { max-width: 38em; }
 
-	.md-ebook {
-		display: grid;
-		grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
-		align-items: center;
-		gap: 2em 5vw;
-		padding: clamp(40px, 8svh, 90px) 0;
-		border-top: 1px solid rgb(205 190 240 / 0.28);
-		text-shadow: 0 1px 18px rgb(13 6 25 / 0.9);
-	}
-
-	.md-ebook img {
-		justify-self: center;
-		width: min(100%, 300px);
-		height: auto;
-		border-radius: 4px;
-		box-shadow: 0 24px 60px rgb(4 1 12 / 0.7);
-	}
-
-	.md-ebook h2 { margin-bottom: 0.4em; font-size: clamp(1.9rem, 3.4vw, 3.2rem); line-height: 1.1; }
-
-	.md-ebook a {
-		display: inline-block;
-		margin-top: 1.3em;
-		padding: 0.6em 1.35em 0.68em;
-		border-radius: 2em;
-		background: #ecd08f;
-		color: #24160a;
-		font-weight: 700;
-		text-decoration: none;
-		text-shadow: none;
-	}
-
 	.md-pagina .md-fecho {
 		padding: clamp(60px, 14svh, 150px) 0 clamp(20px, 5svh, 60px);
 		font-family: var(--fonte-camila);
@@ -358,12 +309,10 @@ const dadosDasPerguntas = JSON.stringify({
 	@media (max-width: 820px) {
 		.md-abertura { grid-template-columns: minmax(0, 1fr); min-height: 88svh; }
 		.md-lead { grid-column: 1; }
-		.md-pergunta, .md-ebook { grid-template-columns: minmax(0, 1fr); }
-		.md-ebook img { justify-self: start; width: min(64%, 260px); }
+		.md-pergunta { grid-template-columns: minmax(0, 1fr); }
 	}
 
 	@media (hover: hover) {
 		.md-volta:hover { color: #ecd08f; }
-		.md-ebook a:hover { background: #f5e0a4; }
 	}
 </style>
