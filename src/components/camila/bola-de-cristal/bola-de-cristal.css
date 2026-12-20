@@ -1,6 +1,6 @@
 /* A seção é mais alta que a tela: o palco fica preso enquanto a página rola. O que vem depois já está parado no lugar, atrás da fumaça, na última tela dela. */
 .bc-passagem { position: relative; z-index: 1; height: 272lvh; margin: -28svh 0 -100svh; pointer-events: none; }
-.bc-depois { align-content: center; min-height: 100svh; }
+.bc-depois { align-content: center; min-height: 100svh; will-change: opacity; }
 .bc-palco {
     position: sticky;
     top: 0;
