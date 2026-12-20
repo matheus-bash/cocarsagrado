@@ -26,7 +26,7 @@ const exemplos: Peca[] = [exemplo1, exemplo2, exemplo3, exemplo4, exemplo5, exem
 	alt: `Capa do livro de exemplo ${i + 1}`,
 	texto: [
 		'Aqui entra a resenha da Camila: o que é o livro, em que momento ela leu e o que ficou dele.',
-		'O tamanho ideal é este, dois parágrafos curtos. Se ela escrever mais, o texto continua e a janela rola.',
+		...(i === 4 ? Array<string>(6).fill('Este exemplo tem a resenha comprida, pra ver como a tela se comporta quando o texto passa do que cabe nela. Conforme a pessoa rola, a capa vai sumindo e o texto toma o lugar dela.') : []),
 	],
 }));
 

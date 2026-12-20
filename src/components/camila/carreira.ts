@@ -10,9 +10,12 @@ function ligarPeca(botao: HTMLButtonElement) {
 	const janela = document.getElementById(botao.getAttribute('aria-controls')!) as HTMLDialogElement;
 	const mini = botao.querySelector<HTMLImageElement>('.cr-mini')!;
 	const peca = janela.querySelector<HTMLImageElement>('.cr-peca')!;
+	const capa = peca.parentElement!;
+	const empilhada = window.matchMedia('(max-width: 820px)');
 	const resto = janela.querySelectorAll('.cr-texto, .cr-fechar');
 	const fundo = janela.querySelector('.cr-fundo');
 	const parado = window.matchMedia('(prefers-reduced-motion: reduce)');
+	const secaoDeitada = botao.closest('.cr-secao--deitada') !== null;
 	let saindo = false;
 
 	/** Onde a peça grande tem que estar pra cobrir a pequena. */
@@ -26,15 +29,15 @@ function ligarPeca(botao: HTMLButtonElement) {
 	}
 
 	function limpar() {
-		gsap.killTweensOf([peca, fundo, ...resto]);
-		gsap.set([peca, fundo, ...resto], { clearProps: 'transform,opacity' });
+		gsap.killTweensOf([peca, capa, fundo, ...resto]);
+		gsap.set([peca, capa, fundo, ...resto], { clearProps: 'transform,opacity,filter' });
 		mini.style.opacity = '';
 		saindo = false;
 	}
 
 	botao.addEventListener('click', () => {
 		// Enquanto a imagem grande não chega, quem aparece no lugar dela é a pequena.
-		peca.parentElement!.style.setProperty('--mini', `url("${mini.currentSrc}")`);
+		capa.style.setProperty('--mini', `url("${mini.currentSrc}")`);
 		janela.showModal();
 		janela.scrollTop = 0;
 		if (parado.matches) return;
@@ -47,6 +50,18 @@ function ligarPeca(botao: HTMLButtonElement) {
 		gsap.fromTo(resto, { opacity: 0 }, { opacity: 1, duration: 0.4, delay: 0.35, ease: 'sine.out' });
 	});
 
+	/** No celular, rolando a resenha, a capa sobe mais devagar que o texto, embaça e some. */
+	function embacar() {
+		if (saindo || parado.matches) return;
+
+		const rolado = empilhada.matches && !secaoDeitada ? Math.max(0, janela.scrollTop) : 0;
+		const some = Math.min(1, rolado / (capa.offsetHeight * 0.55));
+
+		gsap.set(capa, some > 0.01 ? { y: rolado * 0.5, opacity: 1 - some, filter: `blur(${some * 14}px)` } : { clearProps: 'transform,opacity,filter' });
+	}
+
+	janela.addEventListener('scroll', embacar, { passive: true });
+
 	function fechar() {
 		if (saindo) return;
 		if (parado.matches) return janela.close();
@@ -58,6 +73,7 @@ function ligarPeca(botao: HTMLButtonElement) {
 		const lugar = naFila();
 
 		gsap.to(resto, { opacity: 0, duration: 0.15 });
+		gsap.to(capa, { opacity: 1, filter: 'blur(0px)', duration: 0.2 });
 		gsap.to(fundo, { opacity: 0, duration: 0.45, ease: 'sine.in' });
 		gsap.fromTo(peca, { ...agora, transformOrigin: '0 0' }, { ...lugar, duration: 0.45, ease: 'power2.inOut', onComplete: () => janela.close() });
 	}
