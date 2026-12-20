@@ -8,6 +8,13 @@ gsap.registerPlugin(ScrollTrigger);
 
 const QUADRO = 1000 / 30;
 
+let avisar: () => void;
+
+/** A mesa desenhada e a cena pronta pra aparecer. Desenhar trava a página por um instante: o que se mexe na entrada espera por isto. */
+export const mesaPronta = new Promise<void>((pronta) => (avisar = pronta));
+
+const esperar = (ms: number) => new Promise((passou) => setTimeout(passou, ms));
+
 /** A fumaça vem presa na página. Com o palco preso na tela, ela sobe, toma tudo e se abre na bola; depois toma a tela de novo e se abre no que vem `depois`. Na volta ela desce do alto, toma a tela e se abre na bola. */
 export function ligarBola(passagem: HTMLElement, depois: HTMLElement) {
     const peca = <T extends HTMLElement = HTMLElement>(classe: string) => passagem.querySelector<T>(`.${classe}`)!;
@@ -19,7 +26,6 @@ export function ligarBola(passagem: HTMLElement, depois: HTMLElement) {
     const fumaca = ligarFumaca(frente, fundo, peca<HTMLCanvasElement>('bc-bruma'));
     const estado: Estado = { sobe: 0, abre: 0, fecha: 0, some: 0 };
     let medidas: Medidas | null = null;
-    let comMesa = false;
 
     function medir() {
         const { clientWidth: W, clientHeight: H } = palco;
@@ -33,13 +39,16 @@ export function ligarBola(passagem: HTMLElement, depois: HTMLElement) {
         palco.style.setProperty('--bc-letra', `${medidas.letra}px`);
         fumaca?.medir(medidas);
         fumaca?.pintar(performance.now() / 1000, estado);
-        if (comMesa) void desenhar(medidas);
+        void desenhar(medidas).then(aquecer).then(avisar);
     }
 
-    function porMesa() {
-        if (comMesa) return;
-        comMesa = true;
-        if (medidas) void desenhar(medidas);
+    /** Mostra por um instante, quase transparente, o que ainda está escondido: o navegador já deixa pintado, em vez de pintar no meio da rolagem. */
+    async function aquecer() {
+        const escondidos = [mundo, depois].filter((peca) => getComputedStyle(peca).visibility === 'hidden');
+
+        escondidos.forEach((peca) => peca.classList.add('bc-aquecendo'));
+        await esperar(150);
+        escondidos.forEach((peca) => peca.classList.remove('bc-aquecendo'));
     }
 
     let espera = 0;
@@ -52,7 +61,6 @@ export function ligarBola(passagem: HTMLElement, depois: HTMLElement) {
 
     telas.add('(prefers-reduced-motion: reduce)', () => {
         estado.sobe = estado.abre = 1;
-        porMesa();
         tamanho.observe(palco);
     });
 
@@ -108,15 +116,12 @@ export function ligarBola(passagem: HTMLElement, depois: HTMLElement) {
         altura.observe(depois);
         olho.observe(passagem);
         tamanho.observe(palco);
-        gsap.from(frente, { opacity: 0, duration: 1.5, ease: 'sine.inOut' });
 
-        // Desenhar a mesa pesa: fica pra depois que as cartas caíram, ou pra quando a pessoa começa a rolar.
-        const relogio = window.setTimeout(porMesa, 3600);
+        const surge = gsap.from(frente, { opacity: 0, duration: 1.5, ease: 'sine.inOut', paused: true });
 
-        window.addEventListener('scroll', porMesa, { once: true, passive: true });
+        void mesaPronta.then(() => surge.play());
 
         return () => {
-            clearTimeout(relogio);
             gsap.ticker.remove(rodar);
             olho.disconnect();
             altura.disconnect();

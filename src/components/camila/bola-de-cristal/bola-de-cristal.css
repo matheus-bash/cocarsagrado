@@ -22,6 +22,8 @@
     .bc-depois:not([style]) { animation: bc-esperar 8s step-end; }
 }
 
+.bc-aquecendo { visibility: visible !important; opacity: .01 !important; }
+
 @keyframes bc-esperar { from { visibility: hidden; } to { visibility: visible; } }
 
 @media (prefers-reduced-motion: reduce) {

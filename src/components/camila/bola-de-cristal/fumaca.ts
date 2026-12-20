@@ -38,13 +38,27 @@ float vao(float quanto, float distancia){
 void main(){
     vec2 uv = vec2(gl_FragCoord.x / uTela.x, 1. - gl_FragCoord.y / uTela.y);
 
+    vec2 p = vec2(uv.x * uProporcao, uv.y), b = uBola.xy;
+    // Longe da origem: perto dela o sorteio zera e a fumaça some.
+    vec2 g = p * vec2(2.8, 3.7) + (uCamada == 1 ? 7.3 : 21.3), vizinho = vec2(.07, -.26);
+    float miudo = .65, r = 0.;
+
     if (uCamada == 2) {
-        vec2 p = uv * 2. - 1.;
-        float r = dot(p, p);
+        vec2 m = uv * 2. - 1.;
+        r = dot(m, m);
         if (r > 1.) { gl_FragColor = vec4(0.); return; }
-        float g = .25 * sin(uTempo * .05) + r * .5, c = cos(g), s = sin(g);
-        vec2 e = mat2(c, -s, s, c) * p * (.62 + .5 * r);
-        float d = smoothstep(.2, .8, campo(e * 1.5 + 30., 0.)), d2 = smoothstep(.2, .8, campo(e * 1.5 + 30. + vec2(-.08, -.16), 0.));
+        float giro = .25 * sin(uTempo * .05) + r * .5, c = cos(giro), s = sin(giro);
+        g = mat2(c, -s, s, c) * m * (.62 + .5 * r) * 1.5 + 30.;
+        vizinho = vec2(-.08, -.16);
+        miudo = 0.;
+    }
+
+    // Uma conta só pras três camadas, e em volta: cada cópia dela no código é mais tempo de página parada na chegada, enquanto o navegador prepara a fumaça.
+    float aqui = 0., ali = 0.;
+    for (int i = 0; i < 2; i++) { aqui = ali; ali = campo(i == 0 ? g : g + vizinho, miudo); }
+
+    if (uCamada == 2) {
+        float d = smoothstep(.2, .8, aqui), d2 = smoothstep(.2, .8, ali);
         float luz = clamp(.45 + (d - d2) * 1.7, 0., 1.);
         vec3 cor = mix(vec3(.15, .08, .36), vec3(.80, .66, 1.), luz * d);
         cor += vec3(.55, .32, .85) * .35 * exp(-r * 3.5);
@@ -53,11 +67,8 @@ void main(){
         return;
     }
 
-    vec2 p = vec2(uv.x * uProporcao, uv.y), b = uBola.xy;
-    // Longe da origem: perto dela o sorteio zera e a fumaça some.
-    vec2 g = p * vec2(2.8, 3.7) + (uCamada == 1 ? 7.3 : 21.3);
-    float d = smoothstep(0., .84, campo(g, .65));
-    float luz = clamp(.5 + (d - smoothstep(0., .84, campo(g + vec2(.07, -.26), .65))) * .75, 0., 1.);
+    float d = smoothstep(0., .84, aqui);
+    float luz = clamp(.5 + (d - smoothstep(0., .84, ali)) * .75, 0., 1.);
     float longe = length(b - p), cheia;
 
     if (uCamada == 1) {

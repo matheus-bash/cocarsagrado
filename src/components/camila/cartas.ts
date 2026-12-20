@@ -1,5 +1,6 @@
 import { gsap } from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
+import { mesaPronta } from './bola-de-cristal/bola';
 
 gsap.registerPlugin(ScrollTrigger);
 
@@ -81,8 +82,8 @@ export function ligarCartas(secao: HTMLElement) {
 			rolagem.to(mesa.querySelector(q.carta), { z: 420 + i * 180, x: i ? '+=22%' : '-=22%', rotation: i ? '+=10' : '-=12', ease: 'power1.in' }, 0);
 		});
 
-		// Sem a imagem pronta a carta cairia em branco.
-		Promise.all([...mesa.querySelectorAll('img')].map((imagem) => imagem.decode().catch(() => undefined))).then(() => {
+		// Sem a imagem pronta a carta cairia em branco, e enquanto a mesa da bola se desenha cairia aos trancos.
+		Promise.all([mesaPronta, ...[...mesa.querySelectorAll('img')].map((imagem) => imagem.decode().catch(() => undefined))]).then(() => {
 			if (desligada) return;
 
 			mesa.classList.add('cm-cartas--soltas');
