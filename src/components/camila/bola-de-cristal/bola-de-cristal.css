@@ -11,7 +11,7 @@
 .bc-moldes { position: absolute; width: 0; height: 0; }
 
 .bc-fumaca { position: absolute; inset: 0; width: 100%; height: 100%; }
-.bc-mundo { position: absolute; inset: 0; transform-origin: 50% 45%; }
+.bc-mundo { position: absolute; inset: 0; transform-origin: 50% 45%; will-change: transform, opacity; }
 .bc-cena, .bc-enfeites { position: absolute; inset: 0; }
 .bc-cena canvas { position: absolute; left: 0; top: 0; display: block; }
 
@@ -22,7 +22,7 @@
     .bc-depois:not([style]) { animation: bc-esperar 8s step-end; }
 }
 
-.bc-aquecendo { visibility: visible !important; opacity: .01 !important; }
+.bc-aquecendo { opacity: .01 !important; }
 
 @keyframes bc-esperar { from { visibility: hidden; } to { visibility: visible; } }
 
