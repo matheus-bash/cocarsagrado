@@ -23,6 +23,8 @@ Completa o `CLAUDE.md` da raiz. Cada item é uma armadilha em que o trabalho já
 - Canvas que pinta várias camadas não muda de tamanho entre uma e outra: cada troca faz a página parar e esperar a placa de vídeo (20/12/2026, travadas na rolagem da Camila).
 - Cópia de conta pesada no programa da placa de vídeo custa página parada na chegada, enquanto o navegador o prepara: chamar num lugar só, em laço (20/12/2026, 1,5 s na entrada da Camila).
 - Trabalho que trava (desenhar a mesa) vai antes de a entrada se mexer, nunca no primeiro toque de rolagem (20/12/2026, travadas na rolagem da Camila).
+- Cena que aparece no meio da rolagem fica com `opacity: 0` e `will-change`, não com `visibility: hidden` (nem `autoAlpha`): escondida, o navegador joga fora o que pintou e trava pra pintar tudo de novo (20/12/2026, tranco quando a bola aparece).
+- Animação que não acaba para quando sai da tela: flutuando sem ninguém ver, pesa na rolagem inteira (20/12/2026, cartas da abertura da Camila).
 - Antes de comparar medida de antes e depois, conferir que a página medida abriu: build em outro disco falha e o servidor entrega página vazia, que parece rápida (20/12/2026, travadas na rolagem da Camila).
 
 ## Como este arquivo cresce
