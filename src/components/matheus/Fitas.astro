@@ -10,24 +10,39 @@ const { pasta, larguras, faixa, topo, rosa } = medidas;
 // Onde a rosa fica dentro da imagem dela: o resto é a sombra.
 const miolo = { x: 235 / 492, y: 195 / 421, largura: 410 / 492 };
 const larguraDaRosa = rosa.largura / miolo.largura;
-const naFaixa = (metros: number) => `calc(var(--mt-fitas) * ${(metros / faixa).toFixed(4)})`;
+const naFaixa = (metros: number) => `calc(var(--mt-fitas-bloco) * ${(metros / faixa).toFixed(4)})`;
+// O conjunto fica menor que a faixa do texto e com o nó da rosa perto do canto da página; o resto passa da borda.
+const escala = 0.55;
+const canto = 0.016;
+const px = (n: number) => +(n * escala).toFixed(2);
 const alturaDaRosa = (larguraDaRosa * rosaE.height) / rosaE.width;
 
+// As fitas trocam de canto sem espelhar: as do render da esquerda descem à direita, e o nó fica a esta distância da borda de fora.
+const no = faixa - rosa.x;
 const lados = [
-	{ lado: 'e', imagem: rosaE, beira: `left:${naFaixa(rosa.x - miolo.x * larguraDaRosa)}` },
-	{ lado: 'd', imagem: rosaD, beira: `right:${naFaixa(rosa.x - (1 - miolo.x) * larguraDaRosa)}` },
+	{ lado: 'e', fitas: 'd', imagem: rosaE, beira: `left:${naFaixa(no - miolo.x * larguraDaRosa)}` },
+	{ lado: 'd', fitas: 'e', imagem: rosaD, beira: `right:${naFaixa(no - (1 - miolo.x) * larguraDaRosa)}` },
 ];
-const tamanho = '(min-width: 1834px) 300px, calc(44.7px + 13.93vw)';
+const lugar = `top:${naFaixa(canto - rosa.y)};--mt-fitas-recuo:${naFaixa(canto - no)}`;
+const tamanho = `(min-width: 1834px) ${px(300)}px, calc(${px(44.7)}px + ${px(13.93)}vw)`;
+const tamanhoDaRosa = `(min-width: 1834px) ${px(384)}px, calc(${px(57)}px + ${px(17.8)}vw)`;
 ---
 
-<div class="mt-fitas" aria-hidden="true">
+<div class="mt-fitas" aria-hidden="true" style={`--mt-fitas-bloco:calc(var(--mt-fitas) * ${escala})`}>
+	<!-- A sombra do render é preta e a fita nunca é: o que é quase preto fica transparente. -->
+	<svg class="mt-fitas-filtro">
+		<filter id="mt-fitas-sem-sombra" color-interpolation-filters="sRGB">
+			<feColorMatrix type="matrix" values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  8 8 8 0 -0.32" result="cor" />
+			<feComposite in="SourceGraphic" in2="cor" operator="in" />
+		</filter>
+	</svg>
 	{
-		lados.map(({ lado, imagem, beira }) => (
-			<div class={`mt-fitas-lado mt-fitas-lado--${lado}`} data-lado={lado}>
+		lados.map(({ lado, fitas, imagem, beira }) => (
+			<div class={`mt-fitas-lado mt-fitas-lado--${lado}`} data-fitas={fitas} style={lugar}>
 				<div class="mt-fitas-corte">
 					<picture>
-						<source type="image/avif" srcset={larguras.map((l) => `${pasta}/${lado}-topo-${l}.avif ${l}w`).join(', ')} sizes={tamanho} />
-						<img class="mt-fitas-topo" src={`${pasta}/${lado}-topo-300.webp`} width={faixa * 1000} height={topo * 1000} alt="" fetchpriority="high" />
+						<source type="image/avif" srcset={larguras.map((l) => `${pasta}/${fitas}-topo-${l}.avif ${l}w`).join(', ')} sizes={tamanho} />
+						<img class="mt-fitas-topo" src={`${pasta}/${fitas}-topo-300.webp`} width={faixa * 1000} height={topo * 1000} alt="" fetchpriority="high" />
 					</picture>
 				</div>
 				<Picture
@@ -36,7 +51,7 @@ const tamanho = '(min-width: 1834px) 300px, calc(44.7px + 13.93vw)';
 					src={imagem}
 					formats={['avif', 'webp']}
 					widths={[200, 300, imagem.width]}
-					sizes="(min-width: 1834px) 384px, calc(57px + 17.8vw)"
+					sizes={tamanhoDaRosa}
 					alt=""
 					loading="eager"
 				/>
@@ -76,7 +91,7 @@ const tamanho = '(min-width: 1834px) 300px, calc(44.7px + 13.93vw)';
 	function montar() {
 		const largura = lados[0].getBoundingClientRect().width;
 		const metro = largura / m.faixa;
-		const cabe = Math.floor((pano.offsetHeight - 12 - (m.topo + m.ponta - 0.015) * metro) / (m.passo * metro));
+		const cabe = Math.floor((pano.offsetHeight - lados[0].offsetTop - 12 - (m.topo + m.ponta - 0.015) * metro) / (m.passo * metro));
 		const j = Math.max(-1, cabe);
 		const chave = `${j}|${largura}`;
 
@@ -89,7 +104,7 @@ const tamanho = '(min-width: 1834px) 300px, calc(44.7px + 13.93vw)';
 		const inteiros = Math.max(0, Math.ceil((j * m.passo) / m.pedaco));
 
 		for (const lado of lados) {
-			const nome = lado.dataset.lado;
+			const nome = lado.dataset.fitas;
 			const corte = lado.querySelector<HTMLElement>('.mt-fitas-corte')!;
 
 			lado.querySelectorAll('.mt-fitas-feito').forEach((velho) => velho.remove());
@@ -116,16 +131,21 @@ const tamanho = '(min-width: 1834px) 300px, calc(44.7px + 13.93vw)';
 		pointer-events: none;
 	}
 
-	.mt-fitas-lado { position: absolute; top: 0; width: var(--mt-fitas); }
-	.mt-fitas-lado--e { left: 0; }
-	.mt-fitas-lado--d { right: 0; }
+	.mt-fitas-lado { position: absolute; width: var(--mt-fitas-bloco); }
+	.mt-fitas-lado--e { left: var(--mt-fitas-recuo); }
+	.mt-fitas-lado--d { right: var(--mt-fitas-recuo); }
 
 	.mt-fitas-corte { position: relative; overflow: clip; }
 
 	.mt-fitas-topo,
 	.mt-fitas-feito img { display: block; width: 100%; }
 
+	.mt-fitas-topo,
+	.mt-fitas-feito img { filter: url(#mt-fitas-sem-sombra); }
+
 	.mt-fitas-topo { height: auto; }
+
+	.mt-fitas-filtro { position: absolute; width: 0; height: 0; }
 	.mt-fitas-feito img { position: absolute; left: 0; }
 
 	.mt-fitas-rosa { position: absolute; z-index: 1; height: auto; }
