@@ -152,18 +152,13 @@ export function ligarFumaca(frente: HTMLCanvasElement, fundo: HTMLCanvasElement,
         const { width, height } = destino;
         const ctx = destino.getContext('2d')!;
 
-        if (tela.width !== width || tela.height !== height) {
-            tela.width = width;
-            tela.height = height;
-        }
-
         gl!.viewport(0, 0, width, height);
         gl!.uniform2f(uTela, width, height);
         gl!.uniform1i(uCamada, qual);
         gl!.clear(gl!.COLOR_BUFFER_BIT);
         gl!.drawArrays(gl!.TRIANGLES, 0, 3);
         ctx.clearRect(0, 0, width, height);
-        ctx.drawImage(tela, 0, 0);
+        ctx.drawImage(tela, 0, tela.height - height, width, height, 0, 0, width, height);
     }
 
     return {
@@ -174,6 +169,10 @@ export function ligarFumaca(frente: HTMLCanvasElement, fundo: HTMLCanvasElement,
                 destino.width = Math.round(m.W * k);
                 destino.height = Math.round(m.H * k);
             }
+
+            // Uma medida só, que serve às três camadas: trocar a cada pintura faz a página parar e esperar a placa de vídeo.
+            tela.width = Math.max(frente.width, LADO_DA_BRUMA);
+            tela.height = Math.max(frente.height, LADO_DA_BRUMA);
 
             gl.uniform1f(uProporcao, m.W / m.H);
             gl.uniform1f(uMesa, m.yb / m.H);
