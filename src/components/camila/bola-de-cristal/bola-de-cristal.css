@@ -1,15 +1,11 @@
-/* A seção é mais alta que a tela: o palco fica preso enquanto a página rola. */
-.bc-passagem { position: relative; height: 300svh; margin-top: -22svh; pointer-events: none; }
+/* A seção é mais alta que a tela: o palco fica preso enquanto a página rola. O que vem depois já está parado no lugar, atrás da fumaça, na última tela dela. */
+.bc-passagem { position: relative; z-index: 1; height: 440svh; margin: -22svh 0 -100svh; pointer-events: none; }
+.bc-depois { align-content: center; min-height: 100svh; }
 .bc-palco {
-    --bc-some: 0%;
-
     position: sticky;
     top: 0;
     height: 100svh;
     overflow: hidden;
-    /* Quando o palco se solta e sobe, o pé da mesa some no escuro em vez de acabar num corte. */
-    -webkit-mask-image: linear-gradient(to top, transparent, #000 var(--bc-some));
-    mask-image: linear-gradient(to top, transparent, #000 var(--bc-some));
 }
 .bc-moldes { position: absolute; width: 0; height: 0; }
 
@@ -18,9 +14,22 @@
 .bc-cena, .bc-enfeites { position: absolute; inset: 0; }
 .bc-cena canvas { position: absolute; left: 0; top: 0; display: block; }
 
+@media (prefers-reduced-motion: no-preference) and (scripting: enabled) {
+    .bc-depois { position: sticky; bottom: 0; }
+}
+
+/* Celular deitado: a lista tem que caber na tela, porque fica parada nela. */
+@media (max-height: 480px) {
+    .bc-depois .cm-modalidades.cm-modalidades { padding-block: 8px; }
+}
+
 @media (prefers-reduced-motion: reduce) {
-    .bc-passagem { height: auto; margin-top: 0; }
-    .bc-palco { --bc-some: 24%; }
+    .bc-passagem { height: auto; margin: 0; }
+    /* Sem a fumaça da saída, o pé da mesa some no escuro em vez de acabar num corte. */
+    .bc-palco {
+        -webkit-mask-image: linear-gradient(to top, transparent, #000 24%);
+        mask-image: linear-gradient(to top, transparent, #000 24%);
+    }
 }
 
 @media (scripting: none) {

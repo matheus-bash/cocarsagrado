@@ -6,7 +6,7 @@ const VERTICE = 'attribute vec2 a;void main(){gl_Position=vec4(a,0.,1.);}';
 const FRAGMENTO = `
 precision highp float;
 uniform vec2 uTela;
-uniform float uTempo, uSobe, uAbre, uMesa, uProporcao;
+uniform float uTempo, uSobe, uAbre, uFecha, uSome, uMesa, uProporcao;
 uniform vec3 uBola;
 uniform int uCamada;
 
@@ -68,6 +68,11 @@ void main(){
         // Aberta, sobra um fio de fumaça rente ao fundo da mesa, fora da bola.
         float rente = (uv.y - uMesa) / .085;
         cheia = max(cheia, .42 * exp(-rente * rente) * uAbre * smoothstep(uBola.z * .95, uBola.z * 1.5, longe));
+        // Na saída sobe outra vez até tomar a tela e torna a se abrir, do meio pra fora, até não sobrar nada.
+        float volta = mix(1.2, -1., uFecha), vao = mix(-.85, 1.55, uSome);
+        cheia = max(cheia, smoothstep(volta, volta + .8, uv.y + (d - .5) * .3));
+        cheia *= mix(1., smoothstep(vao - .45, vao + .55, length(q) + (d - .5) * .5), smoothstep(0., .12, uSome));
+        cheia *= 1. - smoothstep(.75, 1., uSome);
     } else {
         // Atrás da mesa: densa perto do tampo, rala no alto.
         cheia = exp(-max(0., uMesa - uv.y) * 1.5) * smoothstep(0., .3, uSobe);
@@ -88,6 +93,10 @@ export type Estado = {
     sobe: number;
     /** 0 a 1: a fumaça da frente se abre a partir da bola. */
     abre: number;
+    /** 0 a 1: na saída, a fumaça da frente sobe de novo e cobre a bola. */
+    fecha: number;
+    /** 0 a 1: a fumaça que cobriu a bola se abre e deixa ver o que vem depois. */
+    some: number;
 };
 
 /** A fumaça é macia: basta conta pequena, que o navegador estica sem ninguém ver. */
@@ -124,7 +133,7 @@ export function ligarFumaca(frente: HTMLCanvasElement, fundo: HTMLCanvasElement,
     gl.vertexAttribPointer(canto, 2, gl.FLOAT, false, 0, 0);
 
     const u = (nome: string) => gl.getUniformLocation(programa, nome);
-    const [uTela, uTempo, uSobe, uAbre, uMesa, uProporcao, uBola, uCamada] = ['uTela', 'uTempo', 'uSobe', 'uAbre', 'uMesa', 'uProporcao', 'uBola', 'uCamada'].map(u);
+    const [uTela, uTempo, uSobe, uAbre, uFecha, uSome, uMesa, uProporcao, uBola, uCamada] = ['uTela', 'uTempo', 'uSobe', 'uAbre', 'uFecha', 'uSome', 'uMesa', 'uProporcao', 'uBola', 'uCamada'].map(u);
 
     bruma.width = bruma.height = LADO_DA_BRUMA;
 
@@ -159,10 +168,12 @@ export function ligarFumaca(frente: HTMLCanvasElement, fundo: HTMLCanvasElement,
             gl.uniform1f(uMesa, m.yb / m.H);
             gl.uniform3f(uBola, m.cx / m.H, m.cy / m.H, m.R / m.H);
         },
-        pintar(segundos: number, { sobe, abre }: Estado) {
+        pintar(segundos: number, { sobe, abre, fecha, some }: Estado) {
             gl.uniform1f(uTempo, segundos);
             gl.uniform1f(uSobe, sobe);
             gl.uniform1f(uAbre, abre);
+            gl.uniform1f(uFecha, fecha);
+            gl.uniform1f(uSome, some);
             camada(1, frente);
             camada(0, fundo);
             if (abre > 0) camada(2, bruma);

@@ -8,14 +8,15 @@ gsap.registerPlugin(ScrollTrigger);
 
 const QUADRO = 1000 / 30;
 
-/** A fumaça sobe, toma a tela e se abre, conforme a página rola, com a bola e a mesa no meio dela. */
-export function ligarBola(passagem: HTMLElement) {
+/** Conforme a página rola, a fumaça sobe, toma a tela e se abre na bola; depois toma a tela de novo e se abre no que vem `depois`. */
+export function ligarBola(passagem: HTMLElement, depois: HTMLElement) {
     const peca = <T extends HTMLElement = HTMLElement>(classe: string) => passagem.querySelector<T>(`.${classe}`)!;
     const palco = peca('bc-palco');
     const mundo = peca('bc-mundo');
+    const fundo = peca<HTMLCanvasElement>('bc-fumaca--fundo');
     const desenhar = ligarCenario(palco);
-    const fumaca = ligarFumaca(peca<HTMLCanvasElement>('bc-fumaca--frente'), peca<HTMLCanvasElement>('bc-fumaca--fundo'), peca<HTMLCanvasElement>('bc-bruma'));
-    const estado: Estado = { sobe: 0, abre: 0 };
+    const fumaca = ligarFumaca(peca<HTMLCanvasElement>('bc-fumaca--frente'), fundo, peca<HTMLCanvasElement>('bc-bruma'));
+    const estado: Estado = { sobe: 0, abre: 0, fecha: 0, some: 0 };
     let medidas: Medidas | null = null;
 
     function medir() {
@@ -52,14 +53,17 @@ export function ligarBola(passagem: HTMLElement) {
 
         const rolar = gsap.timeline({ defaults: { ease: 'none' }, scrollTrigger: { trigger: passagem, start: 'top bottom', end: 'bottom bottom', scrub: 0.6 } });
 
+        // Os tempos são em alturas de tela (svh): somam a altura da seção.
         rolar
-            .to(estado, { sobe: 1, duration: 0.42 }, 0)
-            .fromTo(mundo, { autoAlpha: 0 }, { autoAlpha: 1, duration: 0.08 }, 0.4)
-            .to(estado, { abre: 1, duration: 0.43, ease: 'sine.inOut' }, 0.43)
-            .fromTo(mundo, { scale: 1.12 }, { scale: 1, duration: 0.46, ease: 'power2.out' }, 0.42)
-            .to({}, { duration: 0.12 }, 0.88);
-
-        gsap.fromTo(palco, { '--bc-some': '0%' }, { '--bc-some': '34%', ease: 'none', scrollTrigger: { trigger: passagem, start: 'bottom bottom', end: 'bottom 60%', scrub: true } });
+            .to(estado, { sobe: 1, duration: 126 }, 0)
+            .fromTo(mundo, { autoAlpha: 0 }, { autoAlpha: 1, duration: 24 }, 120)
+            .to(estado, { abre: 1, duration: 129, ease: 'sine.inOut' }, 129)
+            .fromTo(mundo, { scale: 1.12 }, { scale: 1, duration: 138, ease: 'power2.out' }, 126)
+            .to(estado, { fecha: 1, duration: 65 }, 280)
+            .to([mundo, fundo], { autoAlpha: 0, duration: 3 }, 345)
+            .fromTo(depois, { autoAlpha: 0 }, { autoAlpha: 1, duration: 3 }, 348)
+            .to(estado, { some: 1, duration: 76, ease: 'sine.inOut' }, 350)
+            .to({}, { duration: 14 }, 426);
 
         function rodar(agora: number) {
             quadro = requestAnimationFrame(rodar);
