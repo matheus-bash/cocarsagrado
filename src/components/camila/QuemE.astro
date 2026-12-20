@@ -71,7 +71,8 @@ import retrato from '../../assets/camila/retrato.webp';
 	.qc-texto p + p { margin-top: 0.8em; }
 
 	@media (max-width: 820px) {
-		.qc-secao { grid-template-columns: minmax(0, 1fr); gap: 36px; }
+		/* A folga de cima deixa a fumaça da borda à vista, fora do retrato. */
+		.qc-secao { grid-template-columns: minmax(0, 1fr); gap: 36px; padding-top: 14svh; }
 		.qc-retrato { width: min(66vw, 40svh, 360px); }
 	}
 </style>

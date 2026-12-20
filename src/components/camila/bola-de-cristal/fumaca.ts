@@ -71,6 +71,8 @@ void main(){
         cheia *= 1. - smoothstep(.75, 1., uSome);
         // No pé do palco ela nunca sai de todo, até a lista aparecer: é o que avisa que a página continua.
         cheia = max(cheia, .5 * smoothstep(.78, .98, uv.y + (d - .5) * .26) * (1. - smoothstep(0., .4, uSome)));
+        // E no alto fica a mesma da tela inicial, de cabeça pra baixo: é o que avisa que, subindo, a bola está lá.
+        cheia = max(cheia, .54 * smoothstep(0., .27, .27 - uv.y) * smoothstep(0., .3, uSome));
     } else {
         // Atrás da mesa: densa perto do tampo, rala no alto.
         cheia = exp(-max(0., uMesa - uv.y) * 1.5);
