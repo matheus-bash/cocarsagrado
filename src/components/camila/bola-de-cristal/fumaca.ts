@@ -83,7 +83,7 @@ void main(){
         cheia = max(cheia, .42 * exp(-fio * fio) * uAbre * smoothstep(uBola.z * .95, uBola.z * 1.5, longe));
         // Na saída sobe outra vez até tomar a tela e torna a se abrir, do meio pra fora, até não sobrar nada.
         // Na volta, desce do alto até tomar a tela e se abre na bola.
-        float volta = mix(1.2, -1., uFecha), descida = mix(-.2, 2., uDesce);
+        float volta = mix(1.2, -1., uFecha), descida = mix(.1, 2., uDesce);
         float desceu = 1. - smoothstep(descida - .8, descida, uv.y - ondas);
         cheia = max(cheia, smoothstep(volta, volta + .8, uv.y + ondas) * vao(uReabre, distancia) * (1. - smoothstep(.75, 1., uReabre)));
         cheia *= vao(uSome, distancia) * (1. - smoothstep(.75, 1., uSome)) * desceu;
@@ -111,8 +111,10 @@ export type Estado = {
     abre: number;
     /** 0 a 1: na saída, a fumaça da frente sobe de novo e cobre a bola. Na volta, de 1 a 0, ela se abre na bola. */
     fecha: number;
-    /** 0 a 1: a fumaça que cobriu a bola se abre e deixa ver o que vem depois. Na volta, de 1 a 0, ela desce do alto e cobre. */
+    /** 0 a 1: a fumaça que cobriu a bola se abre e deixa ver o que vem depois. */
     some: number;
+    /** 0 a 1: na volta, ela desce do alto e cobre o que veio depois. Fora da volta, null. */
+    volta: number | null;
 };
 
 /** A fumaça é macia: basta conta pequena, que o navegador estica sem ninguém ver. */
@@ -155,9 +157,8 @@ export function ligarFumaca(frente: HTMLCanvasElement, fundo: HTMLCanvasElement,
 
     bruma.width = bruma.height = LADO_DA_BRUMA;
 
-    // Cada trecho da saída tem um desenho pra descer a página e outro pra subir. Só troca numa das pontas dele, onde os dois são iguais: virar no meio do caminho não dá pulo.
+    // Cobrir a bola tem um desenho pra descer a página e outro pra subir. Só troca numa das pontas, onde os dois são iguais: virar no meio do caminho não dá pulo.
     let reabrindo = false;
-    let descendo = false;
 
     function camada(qual: number, destino: HTMLCanvasElement) {
         const { width, height } = destino;
@@ -189,16 +190,15 @@ export function ligarFumaca(frente: HTMLCanvasElement, fundo: HTMLCanvasElement,
             gl.uniform1f(uMesa, m.yb / m.H);
             gl.uniform3f(uBola, m.cx / m.H, m.cy / m.H, m.R / m.H);
         },
-        pintar(segundos: number, { sobe, abre, fecha, some }: Estado) {
+        pintar(segundos: number, { sobe, abre, fecha, some, volta }: Estado) {
             gl.uniform1f(uTempo, segundos);
             gl.uniform1f(uSobe, sobe);
             gl.uniform1f(uAbre, abre);
             if (fecha === 0 || fecha === 1) reabrindo = fecha === 1;
-            if (some === 0 || some === 1) descendo = some === 1;
             gl.uniform1f(uFecha, reabrindo ? 1 : fecha);
             gl.uniform1f(uReabre, reabrindo ? macio(1 - fecha) : 0);
-            gl.uniform1f(uSome, descendo ? 0 : macio(some));
-            gl.uniform1f(uDesce, descendo ? 1 - some : 1);
+            gl.uniform1f(uSome, volta === null ? macio(some) : 0);
+            gl.uniform1f(uDesce, volta ?? 1);
             camada(1, frente);
             if (abre === 0) return;
             camada(0, fundo);

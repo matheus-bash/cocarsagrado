@@ -8,6 +8,11 @@ gsap.registerPlugin(ScrollTrigger);
 
 const QUADRO = 1000 / 30;
 
+/** Em alturas de tela (lvh), a partir de quando o palco prende: onde a fumaça da saída acaba de tomar a tela, onde o palco solta e até onde a volta pode começar. */
+const COBERTA = 129;
+const SOLTA = 172;
+const ALCANCE = SOLTA + 45;
+
 let avisar: () => void;
 
 /** A mesa desenhada e a cena pronta pra aparecer. Desenhar trava a página por um instante: o que se mexe na entrada espera por isto. */
@@ -24,7 +29,7 @@ export function ligarBola(passagem: HTMLElement, depois: HTMLElement) {
     const fundo = peca<HTMLCanvasElement>('bc-fumaca--fundo');
     const desenhar = ligarCenario(palco);
     const fumaca = ligarFumaca(frente, fundo, peca<HTMLCanvasElement>('bc-bruma'));
-    const estado: Estado = { sobe: 0, abre: 0, fecha: 0, some: 0 };
+    const estado: Estado = { sobe: 0, abre: 0, fecha: 0, some: 0, volta: null };
     let medidas: Medidas | null = null;
 
     function medir() {
@@ -68,7 +73,7 @@ export function ligarBola(passagem: HTMLElement, depois: HTMLElement) {
         let ultimo = 0;
         let sobePintado = 0;
 
-        const curso = () => passagem.offsetHeight - palco.offsetHeight;
+        const curso = () => ((passagem.offsetHeight - palco.offsetHeight) * ALCANCE) / SOLTA;
         const rolar = gsap.timeline({
             defaults: { ease: 'none' },
             scrollTrigger: { trigger: passagem, start: 'top top', end: () => `+=${curso()}`, scrub: 0.6 },
@@ -84,21 +89,39 @@ export function ligarBola(passagem: HTMLElement, depois: HTMLElement) {
             .to(estado, { fecha: 1, duration: 33 }, 94)
             .to([mundo, fundo], { opacity: 0, duration: 1 }, 127)
             .fromTo(depois, { opacity: 0 }, { opacity: 1, duration: 1 }, 128)
-            .to(estado, { some: 1, duration: 38 }, 129)
-            .to({}, { duration: 5 }, 167);
+            .to(estado, { some: 1, duration: 38 }, COBERTA)
+            .to({}, { duration: ALCANCE - 167 }, 167);
 
         // Subindo depressa, a cena não pode soltar da tela ainda atrasada: quanto mais perto de soltar, menor o atraso, e 8 lvh antes ela já está no começo.
         function alcancar() {
             const rolado = (-passagem.getBoundingClientRect().top / curso()) * rolar.duration();
-            const limite = Math.max(0, (rolado - 8) * 1.45);
+            // Na volta, a fumaça que desce segue o dedo de perto.
+            const limite = rolado > COBERTA ? rolado + 8 : Math.max(0, (rolado - 8) * 1.45);
 
             if (rolar.time() > limite) rolar.time(limite);
+        }
+
+        // Subindo, a fumaça começa a descer um pouco antes de a página prender: presa e sem nada se mexendo, parece travada. Com a barra do celular à vista, ela prende antes.
+        let partida = 0;
+
+        function voltar() {
+            const lugar = rolar.time();
+
+            if (estado.some === 0) partida = 0;
+            if (estado.some === 1) {
+                const barra = 1 + parseFloat(getComputedStyle(passagem).marginBottom) / palco.offsetHeight;
+
+                partida = Math.max(partida, Math.min(lugar, SOLTA + 15 + barra * 100, ALCANCE));
+            }
+
+            estado.volta = partida ? gsap.utils.clamp(0, 1, (partida - lugar) / (partida - COBERTA)) : null;
         }
 
         function rodar() {
             const agora = performance.now();
 
             alcancar();
+            voltar();
             if (!medidas || (agora - ultimo < QUADRO - 2 && estado.sobe === sobePintado)) return;
             ultimo = agora;
             sobePintado = estado.sobe;
