@@ -16,6 +16,7 @@ Completa o `CLAUDE.md` da raiz. Cada item é uma armadilha em que o trabalho já
 - O que fica preso embaixo (`position: sticky; bottom`) e passa da altura da tela mostra o fim em vez do começo: descontar a altura que sobra (20/12/2026, "Quem é a Camila" depois da bola).
 - Peça com `transform` pinta a sombra por cima do texto vizinho e o escurece: o texto leva `position: relative` (20/12/2026, retrato e livros da Camila).
 - Cena ligada à rolagem se confere também subindo: o desenho da descida tocado ao contrário pode vir do lado errado, e aí a subida precisa do próprio (20/12/2026, fumaça da volta pra bola).
+- Página presa tem que mostrar algo se mexendo desde o primeiro toque, senão parece travada. No iPhone a barra à vista faz o que usa `svh` prender antes do que usa `lvh`: conferir com a tela visível menor que o palco (20/12/2026, volta de "Quem é a Camila" pra bola).
 - Rolagem rápida se confere gravando a tela (`Page.startScreencast`): `page.screenshot` com a página andando sai deslocado (19/12/2026, fumaça da bola).
 
 ## Desempenho
