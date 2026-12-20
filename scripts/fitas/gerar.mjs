@@ -24,9 +24,6 @@ const medidas = {
 	topo: 0.34, // altura do topo, onde as fitas saem de baixo da rosa
 	pedaco: 0.425, // altura de cada pedaço do trecho que se repete
 	pedacos: 12,
-	passo: 0.15, // de quanto em quanto as fitas podem acabar
-	pontas: 34, // pontas do trecho que se repete; a ponta 0 é a do topo, um passo acima dele
-	ponta: 0.3, // altura da imagem das pontas
 	emenda: 0.002, // quanto cada imagem sobe por baixo da de cima, só com as fitas, pra emenda não deixar fresta
 	rosa: { x: 0.06, y: 0.058, largura: 0.112 },
 };
@@ -41,10 +38,6 @@ for (const lado of ['e', 'd']) {
 	for (let k = 0; k < medidas.pedacos; k++) {
 		const y0 = -medidas.topo - k * medidas.pedaco;
 		pecas.push({ nome: `${lado}-p${k}`, par: { lado, y0, y1: y0 - medidas.pedaco } });
-	}
-	for (let i = 0; i <= medidas.pontas; i++) {
-		const linha = -medidas.topo - (i - 1) * medidas.passo;
-		pecas.push({ nome: `${lado}-f${i}`, par: { lado, y0: linha, y1: linha - medidas.ponta, corte: linha, peca: i } });
 	}
 }
 
@@ -67,14 +60,13 @@ for (const { nome, par } of pecas) {
 	const emenda = par.y0 === 0 ? 0 : Math.round(medidas.emenda * PX_M);
 	const altura = Math.round((par.y0 - par.y1) * PX_M) + emenda;
 	const { data } = await sharp(png).extract({ left: 0, top: Math.round(SOBRA * PX_M) - emenda, width: largura, height: altura }).raw().toBuffer({ resolveWithObject: true });
-	// A sombra some antes da beirada de dentro da imagem (e do pé, nas pontas), senão a beirada aparece como um risco no azul.
+	// A sombra some antes da beirada de dentro da imagem, senão a beirada aparece como um risco no azul.
 	// Na emenda de cima fica só o que é fita: sombra pintada duas vezes escureceria.
 	for (let y = 0; y < altura; y++) {
-		const pe = par.corte === undefined ? 1 : suave((altura - y) / (0.04 * PX_M));
 		for (let x = 0; x < largura; x++) {
 			const a = (y * largura + x) * 4 + 3;
 			const dentro = (par.lado === 'e' ? largura - x : x + 1) / (0.15 * largura);
-			data[a] = y < emenda && data[a] < 235 ? 0 : data[a] * suave(dentro) * pe;
+			data[a] = y < emenda && data[a] < 235 ? 0 : data[a] * suave(dentro);
 		}
 	}
 	const inteira = await sharp(data, { raw: { width: largura, height: altura, channels: 4 } }).png().toBuffer();

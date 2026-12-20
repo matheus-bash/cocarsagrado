@@ -87,34 +87,30 @@ const tamanhoDaRosa = `(min-width: 1834px) ${px(384)}px, calc(${px(57)}px + ${px
 		return quadro;
 	}
 
-	// As fitas descem em pedaços até a última ponta cortada que cabe antes do pé da página.
+	// As fitas descem em pedaços até passar do pé da página, que as corta.
 	function montar() {
 		const largura = lados[0].getBoundingClientRect().width;
 		const metro = largura / m.faixa;
-		const cabe = Math.floor((pano.offsetHeight - lados[0].offsetTop - 12 - (m.topo + m.ponta - 0.015) * metro) / (m.passo * metro));
-		const j = Math.max(-1, cabe);
-		const chave = `${j}|${largura}`;
+		const alto = pano.offsetHeight - lados[0].offsetTop;
+		const inteiros = Math.max(0, Math.ceil((alto / metro - m.topo) / m.pedaco));
+		const chave = `${inteiros}|${largura}`;
 
 		if (chave === feito) return;
 		feito = chave;
 
 		// Cada imagem sobe um pouco por baixo da de cima, só com as fitas: emenda seca deixa um risco em tela de escala quebrada.
 		const emenda = m.emenda * metro;
-		const linha = (m.topo + j * m.passo) * metro;
-		const inteiros = Math.max(0, Math.ceil((j * m.passo) / m.pedaco));
 
 		for (const lado of lados) {
 			const nome = lado.dataset.fitas;
 			const corte = lado.querySelector<HTMLElement>('.mt-fitas-corte')!;
 
-			lado.querySelectorAll('.mt-fitas-feito').forEach((velho) => velho.remove());
-			corte.style.height = `${linha}px`;
+			corte.querySelectorAll('.mt-fitas-feito').forEach((velho) => velho.remove());
+			corte.style.height = `${(m.topo + inteiros * m.pedaco) * metro}px`;
 
 			for (let k = 0; k < inteiros; k++) {
 				corte.append(imagem(`${nome}-p${k % m.pedacos}`, largura, (m.topo + k * m.pedaco) * metro - emenda, m.pedaco * metro + emenda));
 			}
-
-			lado.append(imagem(`${nome}-f${j < 0 ? 0 : 1 + (j % m.pontas)}`, largura, linha - emenda, m.ponta * metro + emenda));
 		}
 	}
 
