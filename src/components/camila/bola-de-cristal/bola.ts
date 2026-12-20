@@ -8,16 +8,18 @@ gsap.registerPlugin(ScrollTrigger);
 
 const QUADRO = 1000 / 30;
 
-/** Conforme a página rola, a fumaça sobe, toma a tela e se abre na bola; depois toma a tela de novo e se abre no que vem `depois`. */
+/** A fumaça vem presa na página. Com o palco preso na tela, ela sobe, toma tudo e se abre na bola; depois toma a tela de novo e se abre no que vem `depois`. */
 export function ligarBola(passagem: HTMLElement, depois: HTMLElement) {
     const peca = <T extends HTMLElement = HTMLElement>(classe: string) => passagem.querySelector<T>(`.${classe}`)!;
     const palco = peca('bc-palco');
     const mundo = peca('bc-mundo');
+    const frente = peca<HTMLCanvasElement>('bc-fumaca--frente');
     const fundo = peca<HTMLCanvasElement>('bc-fumaca--fundo');
     const desenhar = ligarCenario(palco);
-    const fumaca = ligarFumaca(peca<HTMLCanvasElement>('bc-fumaca--frente'), fundo, peca<HTMLCanvasElement>('bc-bruma'));
-    const estado: Estado = { sobe: 0, abre: 0, fecha: 0, some: 0, preso: 1, chao: 1, convida: 0 };
+    const fumaca = ligarFumaca(frente, fundo, peca<HTMLCanvasElement>('bc-bruma'));
+    const estado: Estado = { sobe: 0, abre: 0, fecha: 0, some: 0 };
     let medidas: Medidas | null = null;
+    let comMesa = false;
 
     function medir() {
         const { clientWidth: W, clientHeight: H } = palco;
@@ -31,7 +33,13 @@ export function ligarBola(passagem: HTMLElement, depois: HTMLElement) {
         palco.style.setProperty('--bc-letra', `${medidas.letra}px`);
         fumaca?.medir(medidas);
         fumaca?.pintar(performance.now() / 1000, estado);
-        void desenhar(medidas);
+        if (comMesa) void desenhar(medidas);
+    }
+
+    function porMesa() {
+        if (comMesa) return;
+        comMesa = true;
+        if (medidas) void desenhar(medidas);
     }
 
     let espera = 0;
@@ -44,68 +52,69 @@ export function ligarBola(passagem: HTMLElement, depois: HTMLElement) {
 
     telas.add('(prefers-reduced-motion: reduce)', () => {
         estado.sobe = estado.abre = 1;
+        porMesa();
         tamanho.observe(palco);
     });
 
     telas.add('(prefers-reduced-motion: no-preference)', () => {
-        let quadro = 0;
         let ultimo = 0;
+        let sobePintado = 0;
 
-        const rolar = gsap.timeline({ defaults: { ease: 'none' }, scrollTrigger: { trigger: passagem, start: 'top bottom', end: 'bottom bottom', scrub: 0.6 } });
+        const curso = () => passagem.offsetHeight - palco.offsetHeight;
+        const rolar = gsap.timeline({
+            defaults: { ease: 'none' },
+            scrollTrigger: { trigger: passagem, start: 'top top', end: () => `+=${curso()}`, scrub: 0.6 },
+        });
 
-        // Os tempos são em alturas de tela (lvh): somam a altura da seção.
+        // Os tempos são em alturas de tela (lvh), a partir de quando o palco prende: somam a altura da seção menos a do palco.
         rolar
-            .to(estado, { sobe: 1, duration: 112 }, 0)
-            .fromTo(mundo, { autoAlpha: 0 }, { autoAlpha: 1, duration: 6 }, 111)
-            .to(estado, { abre: 1, duration: 58, ease: 'sine.inOut' }, 114)
-            .fromTo(mundo, { scale: 1.12 }, { scale: 1, duration: 61, ease: 'power2.out' }, 111)
-            .to(estado, { fecha: 1, duration: 33 }, 186)
-            .to([mundo, fundo], { autoAlpha: 0, duration: 1 }, 219)
-            .fromTo(depois, { autoAlpha: 0 }, { autoAlpha: 1, duration: 1 }, 220)
-            .to(estado, { some: 1, duration: 38, ease: 'sine.inOut' }, 221)
-            .to({}, { duration: 5 }, 259);
+            .to(estado, { sobe: 1, duration: 26 }, 0)
+            .fromTo([mundo, fundo], { autoAlpha: 0 }, { autoAlpha: 1, duration: 6 }, 26)
+            .to(estado, { abre: 1, duration: 54, ease: 'sine.inOut' }, 29)
+            .fromTo(mundo, { scale: 1.12 }, { scale: 1, duration: 57, ease: 'power2.out' }, 26)
+            .to(estado, { fecha: 1, duration: 33 }, 94)
+            .to([mundo, fundo], { autoAlpha: 0, duration: 1 }, 127)
+            .fromTo(depois, { autoAlpha: 0 }, { autoAlpha: 1, duration: 1 }, 128)
+            .to(estado, { some: 1, duration: 38, ease: 'sine.inOut' }, 129)
+            .to({}, { duration: 5 }, 167);
 
-        // Lido da tela, e não da rolagem amaciada: a barra do navegador do celular muda a altura dela no meio do caminho.
-        function situar() {
-            const altura = palco.clientHeight;
+        // Subindo depressa, a cena não pode soltar da tela ainda atrasada: quanto mais perto de soltar, menor o atraso, e 8 lvh antes ela já está no começo.
+        function alcancar() {
+            const rolado = (-passagem.getBoundingClientRect().top / curso()) * rolar.duration();
+            const limite = Math.max(0, (rolado - 8) * 1.45);
 
-            estado.preso = gsap.utils.clamp(0, 1, -passagem.getBoundingClientRect().top / altura / 0.12);
-            estado.chao = (window.innerHeight - palco.getBoundingClientRect().top) / altura;
+            if (rolar.time() > limite) rolar.time(limite);
         }
 
-        function rodar(agora: number) {
-            quadro = requestAnimationFrame(rodar);
-            if (agora - ultimo < QUADRO - 2) return;
+        function rodar() {
+            const agora = performance.now();
+
+            alcancar();
+            if (!medidas || (agora - ultimo < QUADRO - 2 && estado.sobe === sobePintado)) return;
             ultimo = agora;
-            situar();
+            sobePintado = estado.sobe;
             fumaca?.pintar(agora / 1000, estado);
         }
 
         // Longe da tela, nada roda.
         const olho = new IntersectionObserver(([entrada]) => {
-            cancelAnimationFrame(quadro);
             palco.classList.toggle('bc-parado', !entrada.isIntersecting);
-            if (entrada.isIntersecting) quadro = requestAnimationFrame(rodar);
+            if (entrada.isIntersecting) gsap.ticker.add(rodar);
+            else gsap.ticker.remove(rodar);
         });
 
         olho.observe(passagem);
+        tamanho.observe(palco);
+        gsap.from(frente, { opacity: 0, duration: 1.5, ease: 'sine.inOut' });
 
         // Desenhar a mesa pesa: fica pra depois que as cartas caíram, ou pra quando a pessoa começa a rolar.
-        let comecou = false;
-        const comecar = () => {
-            if (comecou) return;
-            comecou = true;
-            tamanho.observe(palco);
-            gsap.to(estado, { convida: 1, duration: 1.5, ease: 'sine.inOut' });
-        };
+        const relogio = window.setTimeout(porMesa, 3600);
 
-        const relogio = window.setTimeout(comecar, 3600);
-
-        window.addEventListener('scroll', comecar, { once: true, passive: true });
+        window.addEventListener('scroll', porMesa, { once: true, passive: true });
 
         return () => {
             clearTimeout(relogio);
-            cancelAnimationFrame(quadro);
+            gsap.ticker.remove(rodar);
             olho.disconnect();
         };
     });

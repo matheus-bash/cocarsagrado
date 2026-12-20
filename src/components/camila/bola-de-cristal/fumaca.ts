@@ -6,7 +6,7 @@ const VERTICE = 'attribute vec2 a;void main(){gl_Position=vec4(a,0.,1.);}';
 const FRAGMENTO = `
 precision highp float;
 uniform vec2 uTela;
-uniform float uTempo, uSobe, uAbre, uFecha, uSome, uPreso, uChao, uConvida, uMesa, uProporcao;
+uniform float uTempo, uSobe, uAbre, uFecha, uSome, uMesa, uProporcao;
 uniform vec3 uBola;
 uniform int uCamada;
 
@@ -20,12 +20,13 @@ float nuvem(vec2 p){
     for (int i = 0; i < 5; i++) { s += a * ruido(p); p = mat2(1.6, 1.2, -1.2, 1.6) * p + 11.3; a *= .5; }
     return s;
 }
-// A fumaça se dobra sobre ela mesma enquanto sobe.
-float campo(vec2 p){
+// A fumaça se dobra sobre ela mesma enquanto sobe. O miúdo (0 a 1) desmancha as manchas grandes, que deixariam um lado da tela vazio e o outro cheio.
+float campo(vec2 p, float miudo){
     float t = uTempo;
     vec2 q = vec2(nuvem(p + vec2(0., t * .05)), nuvem(p + vec2(5.2, 1.3 + t * .04)));
     vec2 r = vec2(nuvem(p + 1.1 * q + vec2(1.7, 9.2 + t * .06)), nuvem(p + 1.1 * q + vec2(8.3, 2.8)));
-    return smoothstep(.2, .8, nuvem(p * .9 + 1.25 * r + vec2(0., t * .08)));
+    float n = nuvem(p * .9 + 1.25 * r + vec2(0., t * .08));
+    return miudo > 0. ? mix(n, nuvem(p * 2.6 + 1.7 * r + vec2(17.1, 3.4 + t * .12)), miudo) : n;
 }
 
 void main(){
@@ -37,7 +38,7 @@ void main(){
         if (r > 1.) { gl_FragColor = vec4(0.); return; }
         float g = .25 * sin(uTempo * .05) + r * .5, c = cos(g), s = sin(g);
         vec2 e = mat2(c, -s, s, c) * p * (.62 + .5 * r);
-        float d = campo(e * 1.5 + 30.), d2 = campo(e * 1.5 + 30. + vec2(-.08, -.16));
+        float d = smoothstep(.2, .8, campo(e * 1.5 + 30., 0.)), d2 = smoothstep(.2, .8, campo(e * 1.5 + 30. + vec2(-.08, -.16), 0.));
         float luz = clamp(.45 + (d - d2) * 1.7, 0., 1.);
         vec3 cor = mix(vec3(.15, .08, .36), vec3(.80, .66, 1.), luz * d);
         cor += vec3(.55, .32, .85) * .35 * exp(-r * 3.5);
@@ -47,32 +48,16 @@ void main(){
     }
 
     vec2 p = vec2(uv.x * uProporcao, uv.y), b = uBola.xy;
-    vec2 escala = vec2(1.9, 2.3);
-    float d = campo(p * escala + (uCamada == 1 ? 0. : 14.));
-    vec2 ate = b - p;
-    float longe = length(ate);
-    float d2 = campo((p + ate / max(longe, .15) * .07) * escala + (uCamada == 1 ? 0. : 14.));
-    float luz = clamp(.45 + (d - d2) * 1.1, 0., 1.);
-    float clarao = exp(-longe * 2.1);
-    float cheia;
-    // A altura acima da borda de baixo da tela, e o quanto a pessoa já rolou desde a tela inicial, onde uSobe já vale 22/112 (a beirada da seção que aparece nela).
-    float altura = uChao - uv.y, rolou = clamp((uSobe - .196) / .804, 0., 1.), entra = smoothstep(0., .5, rolou);
-    // Rente à borda de baixo da tela o grão dela é mais miúdo: não abre buraco nem junta num tufo de um lado só.
-    float corpo = d;
-    if (uCamada == 1) {
-        float miudo = nuvem(p * vec2(3.4, 5.4) + 61.7 + vec2(uTempo * .02, uTempo * .06)), rente = 1. - smoothstep(.02, .38, altura);
-        corpo = mix(d, .24 + .16 * d + .5 * smoothstep(.25, .7, miudo), rente);
-        luz = clamp(luz + (miudo - .5) * 1.1 * rente, 0., 1.);
-    }
-    // Enquanto o palco ainda entra na tela, o alto dele fica limpo, sem linha de corte.
-    float beira = mix(smoothstep(0., mix(.08, .4, entra), uv.y), 1., uPreso);
+    // Longe da origem: perto dela o sorteio zera e a fumaça some.
+    vec2 g = p * vec2(2.8, 3.7) + (uCamada == 1 ? 7.3 : 21.3);
+    float d = smoothstep(0., .84, campo(g, .65));
+    float luz = clamp(.5 + (d - smoothstep(0., .84, campo(g + vec2(.07, -.26), .65))) * .75, 0., 1.);
+    float longe = length(b - p), cheia;
 
     if (uCamada == 1) {
-        // Uma fumaça só: espera rala na borda de baixo da tela inicial, sobe com a rolagem até tomar tudo e se abre a partir da bola.
-        float beirada = .14 - .3 * (1. - uConvida), ralo = .54;
-        float alcance = beirada + .35 * rolou + 1.2 * rolou * rolou * rolou, macia = mix(.1, .45, entra);
-        cheia = 1. - smoothstep(alcance - macia, alcance + macia, altura - (corpo - .5) * mix(.26, .3, entra));
-        cheia *= mix(ralo, 1., smoothstep(0., .35, rolou));
+        // Uma massa só, presa na página: desfiada no alto e mais densa quanto mais fundo. Com o palco preso, ela sobe até tomar tudo e se abre a partir da bola.
+        float fundura = uv.y + uSobe;
+        cheia = .54 * smoothstep(0., .27, fundura) + .46 * smoothstep(.2, .95, fundura);
         vec2 q = (p - b) / vec2(max(uProporcao * .5, uBola.z * 1.2), .62);
         float raio = mix(-.85, 1.55, uAbre);
         cheia *= mix(1., smoothstep(raio - .45, raio + .55, length(q) + (d - .5) * .5), smoothstep(0., .12, uAbre));
@@ -84,26 +69,23 @@ void main(){
         cheia = max(cheia, smoothstep(volta, volta + .8, uv.y + (d - .5) * .3));
         cheia *= mix(1., smoothstep(vao - .45, vao + .55, length(q) + (d - .5) * .5), smoothstep(0., .12, uSome));
         cheia *= 1. - smoothstep(.75, 1., uSome);
-        // Na borda de baixo ela nunca sai de todo, até a lista aparecer: é o que avisa que a página continua.
-        cheia = max(cheia, ralo * (1. - smoothstep(beirada - .1, beirada + .1, altura - (corpo - .5) * .26)) * (1. - smoothstep(0., .4, uSome)));
+        // No pé do palco ela nunca sai de todo, até a lista aparecer: é o que avisa que a página continua.
+        cheia = max(cheia, .5 * smoothstep(.78, .98, uv.y + (d - .5) * .26) * (1. - smoothstep(0., .4, uSome)));
     } else {
         // Atrás da mesa: densa perto do tampo, rala no alto.
-        cheia = exp(-max(0., uMesa - uv.y) * 1.5) * smoothstep(0., .3, uSobe);
-        cheia = max(cheia, .95 * smoothstep(uBola.z * 2.8, uBola.z * .7, longe) * uSobe);
+        cheia = exp(-max(0., uMesa - uv.y) * 1.5);
+        cheia = max(cheia, .95 * smoothstep(uBola.z * 2.8, uBola.z * .7, longe));
     }
 
-    cheia *= beira;
     float corte = 1. - cheia * 1.9;
-    float a = smoothstep(corte, corte + .95, corpo) * smoothstep(0., .25, cheia) * (uCamada == 1 ? 1. : .82);
-    float piso = uCamada == 1 ? mix(.6, .30, smoothstep(0., .6, altura)) : .30;
-    vec3 cor = mix(vec3(.105, .065, .155), vec3(.68, .585, .80), (.35 * corpo + .65 * luz) * (piso + .85 * clarao));
-    cor += vec3(.34, .22, .50) * clarao * .28;
+    float a = smoothstep(corte, corte + .95, d) * smoothstep(0., .25, cheia) * (uCamada == 1 ? 1. : .6);
+    vec3 cor = mix(vec3(.17, .11, .25), vec3(.66, .55, .81), .3 * d + .55 * luz);
     cor += (sorte(gl_FragCoord.xy + fract(uTempo)) - .5) * .012;
     gl_FragColor = vec4(cor * a, a);
 }`;
 
 export type Estado = {
-    /** 0 a 1: a fumaça sobe do pé da tela até tomar tudo. */
+    /** 0 a 1: com o palco preso, o alto da fumaça sobe até tomar a tela. */
     sobe: number;
     /** 0 a 1: a fumaça da frente se abre a partir da bola. */
     abre: number;
@@ -111,12 +93,6 @@ export type Estado = {
     fecha: number;
     /** 0 a 1: a fumaça que cobriu a bola se abre e deixa ver o que vem depois. */
     some: number;
-    /** 0 a 1: o palco já encostou no alto da tela e ficou preso. */
-    preso: number;
-    /** Onde fica a borda de baixo da tela, em alturas do palco. */
-    chao: number;
-    /** 0 a 1: a fumaça que fica na borda de baixo da tela. */
-    convida: number;
 };
 
 /** A fumaça é macia: basta conta pequena, que o navegador estica sem ninguém ver. */
@@ -153,7 +129,7 @@ export function ligarFumaca(frente: HTMLCanvasElement, fundo: HTMLCanvasElement,
     gl.vertexAttribPointer(canto, 2, gl.FLOAT, false, 0, 0);
 
     const u = (nome: string) => gl.getUniformLocation(programa, nome);
-    const [uTela, uTempo, uSobe, uAbre, uFecha, uSome, uPreso, uChao, uConvida, uMesa, uProporcao, uBola, uCamada] = ['uTela', 'uTempo', 'uSobe', 'uAbre', 'uFecha', 'uSome', 'uPreso', 'uChao', 'uConvida', 'uMesa', 'uProporcao', 'uBola', 'uCamada'].map(u);
+    const [uTela, uTempo, uSobe, uAbre, uFecha, uSome, uMesa, uProporcao, uBola, uCamada] = ['uTela', 'uTempo', 'uSobe', 'uAbre', 'uFecha', 'uSome', 'uMesa', 'uProporcao', 'uBola', 'uCamada'].map(u);
 
     bruma.width = bruma.height = LADO_DA_BRUMA;
 
@@ -188,18 +164,16 @@ export function ligarFumaca(frente: HTMLCanvasElement, fundo: HTMLCanvasElement,
             gl.uniform1f(uMesa, m.yb / m.H);
             gl.uniform3f(uBola, m.cx / m.H, m.cy / m.H, m.R / m.H);
         },
-        pintar(segundos: number, { sobe, abre, fecha, some, preso, chao, convida }: Estado) {
+        pintar(segundos: number, { sobe, abre, fecha, some }: Estado) {
             gl.uniform1f(uTempo, segundos);
             gl.uniform1f(uSobe, sobe);
             gl.uniform1f(uAbre, abre);
             gl.uniform1f(uFecha, fecha);
             gl.uniform1f(uSome, some);
-            gl.uniform1f(uPreso, preso);
-            gl.uniform1f(uChao, chao);
-            gl.uniform1f(uConvida, convida);
             camada(1, frente);
+            if (abre === 0) return;
             camada(0, fundo);
-            if (abre > 0) camada(2, bruma);
+            camada(2, bruma);
         },
     };
 }

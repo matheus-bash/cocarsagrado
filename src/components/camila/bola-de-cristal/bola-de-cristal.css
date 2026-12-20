@@ -1,5 +1,5 @@
 /* A seção é mais alta que a tela: o palco fica preso enquanto a página rola. O que vem depois já está parado no lugar, atrás da fumaça, na última tela dela. */
-.bc-passagem { position: relative; z-index: 1; height: 264lvh; margin: -22svh 0 -100svh; pointer-events: none; }
+.bc-passagem { position: relative; z-index: 1; height: 272lvh; margin: -28svh 0 -100svh; pointer-events: none; }
 .bc-depois { align-content: center; min-height: 100svh; }
 .bc-palco {
     position: sticky;
@@ -17,7 +17,11 @@
 
 @media (prefers-reduced-motion: no-preference) and (scripting: enabled) {
     .bc-depois { position: sticky; bottom: 0; }
+    /* Até o script assumir (ele escreve no style), a lista não aparece por cima da tela inicial; se ele não vier, aparece. */
+    .bc-depois:not([style]) { animation: bc-esperar 8s step-end; }
 }
+
+@keyframes bc-esperar { from { visibility: hidden; } to { visibility: visible; } }
 
 /* Celular deitado: a lista tem que caber na tela, porque fica parada nela. */
 @media (max-height: 480px) {
