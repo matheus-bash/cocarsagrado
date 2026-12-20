@@ -38,7 +38,7 @@ const { id, titulo, texto, pecas, deitada = false } = Astro.props;
 
 					<dialog class="cr-janela" id={`${id}-${i}`} aria-labelledby={`${id}-${i}-nome`}>
 						<div class="cr-fundo" />
-						<div class="cr-conteudo" style={`--proporcao:${imagem.width / imagem.height}`}>
+						<div class="cr-conteudo" style={`--proporcao:${deitada ? imagem.width / imagem.height : 2 / 3}`}>
 							<div class="cr-capa">
 								<Image class="cr-peca" src={imagem} alt={alt} />
 							</div>
@@ -151,10 +151,9 @@ const { id, titulo, texto, pecas, deitada = false } = Astro.props;
 		cursor: pointer;
 	}
 
-	/* Todas ficam em pé na mesma linha, seja qual for a altura da capa. */
+	/* As capas têm todas o mesmo tamanho, 2 por 3: a diferença pra proporção de cada uma é pequena e se ajusta sem cortar. */
 	.cr-apoio {
-		display: flex;
-		align-items: flex-end;
+		display: block;
 		height: calc(var(--largura) * 1.5);
 		border-bottom: 1px solid rgb(236 208 143 / 0.6);
 	}
@@ -163,10 +162,8 @@ const { id, titulo, texto, pecas, deitada = false } = Astro.props;
 
 	.cr-mini {
 		display: block;
-		width: auto;
-		max-width: 100%;
-		height: auto;
-		max-height: 100%;
+		width: 100%;
+		height: 100%;
 		border-radius: 2px 5px 0 0;
 		box-shadow: 0 10px 34px rgb(4 1 12 / 0.7);
 		transition: transform 0.35s cubic-bezier(0.2, 0.8, 0.2, 1);
