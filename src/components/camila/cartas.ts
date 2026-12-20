@@ -49,6 +49,7 @@ export function ligarCartas(secao: HTMLElement) {
 		const primeira = corpos[0];
 		let desligada = false;
 		let flutua: gsap.core.Tween[] = [];
+		let aVista = true;
 
 		const queda = gsap.timeline({ paused: true });
 
@@ -71,9 +72,17 @@ export function ligarCartas(secao: HTMLElement) {
 		// Deitadas no céu, elas não param de todo.
 		queda.call(() => {
 			flutua = corpos.map((corpo, i) =>
-				gsap.to(corpo, { y: i ? 9 : -9, rotationX: i ? 2.5 : -2, rotationY: i ? -3 : 2.5, duration: 4.6 + i * 0.9, ease: 'sine.inOut', yoyo: true, repeat: -1 }),
+				gsap.to(corpo, { y: i ? 9 : -9, rotationX: i ? 2.5 : -2, rotationY: i ? -3 : 2.5, duration: 4.6 + i * 0.9, ease: 'sine.inOut', yoyo: true, repeat: -1, paused: !aVista }),
 			);
 		});
+
+		// Fora da tela elas param: flutuando sem ninguém ver, pesam na rolagem da página toda.
+		const olho = new IntersectionObserver(([entrada]) => {
+			aVista = entrada.isIntersecting;
+			flutua.forEach((f) => f.paused(!aVista));
+		});
+
+		olho.observe(secao);
 
 		// Rolando a página, quem olha passa por entre as cartas.
 		const rolagem = gsap.timeline({ scrollTrigger: { trigger: secao, start: 'top top', end: 'bottom 25%', scrub: 0.5 } });
@@ -92,6 +101,7 @@ export function ligarCartas(secao: HTMLElement) {
 
 		return () => {
 			desligada = true;
+			olho.disconnect();
 			flutua.forEach((f) => f.kill());
 			corpos.forEach((corpo) => corpo.removeAttribute('style'));
 		};
