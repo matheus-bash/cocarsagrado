@@ -6,7 +6,7 @@ const VERTICE = 'attribute vec2 a;void main(){gl_Position=vec4(a,0.,1.);}';
 const FRAGMENTO = `
 precision highp float;
 uniform vec2 uTela;
-uniform float uTempo, uSobe, uAbre, uFecha, uSome, uMesa, uProporcao;
+uniform float uTempo, uSobe, uAbre, uFecha, uReabre, uSome, uDesce, uMesa, uProporcao;
 uniform vec3 uBola;
 uniform int uCamada;
 
@@ -27,6 +27,12 @@ float campo(vec2 p, float miudo){
     vec2 r = vec2(nuvem(p + 1.1 * q + vec2(1.7, 9.2 + t * .06)), nuvem(p + 1.1 * q + vec2(8.3, 2.8)));
     float n = nuvem(p * .9 + 1.25 * r + vec2(0., t * .08));
     return miudo > 0. ? mix(n, nuvem(p * 2.6 + 1.7 * r + vec2(17.1, 3.4 + t * .12)), miudo) : n;
+}
+
+// O vão que se abre do meio pra fora: 0 é a fumaça inteira.
+float vao(float quanto, float distancia){
+    float raio = mix(-.85, 1.55, quanto);
+    return mix(1., smoothstep(raio - .45, raio + .55, distancia), smoothstep(0., .12, quanto));
 }
 
 void main(){
@@ -59,20 +65,21 @@ void main(){
         float fundura = uv.y + uSobe;
         cheia = .54 * smoothstep(0., .27, fundura) + .46 * smoothstep(.2, .95, fundura);
         vec2 q = (p - b) / vec2(max(uProporcao * .5, uBola.z * 1.2), .62);
-        float raio = mix(-.85, 1.55, uAbre);
-        cheia *= mix(1., smoothstep(raio - .45, raio + .55, length(q) + (d - .5) * .5), smoothstep(0., .12, uAbre));
+        float distancia = length(q) + (d - .5) * .5, ondas = (d - .5) * .3;
+        cheia *= vao(uAbre, distancia);
         // Aberta, sobra um fio de fumaça rente ao fundo da mesa, fora da bola.
         float fio = (uv.y - uMesa) / .085;
         cheia = max(cheia, .42 * exp(-fio * fio) * uAbre * smoothstep(uBola.z * .95, uBola.z * 1.5, longe));
         // Na saída sobe outra vez até tomar a tela e torna a se abrir, do meio pra fora, até não sobrar nada.
-        float volta = mix(1.2, -1., uFecha), vao = mix(-.85, 1.55, uSome);
-        cheia = max(cheia, smoothstep(volta, volta + .8, uv.y + (d - .5) * .3));
-        cheia *= mix(1., smoothstep(vao - .45, vao + .55, length(q) + (d - .5) * .5), smoothstep(0., .12, uSome));
-        cheia *= 1. - smoothstep(.75, 1., uSome);
+        // Na volta, desce do alto até tomar a tela e se abre na bola.
+        float volta = mix(1.2, -1., uFecha), descida = mix(-.2, 2., uDesce);
+        float desceu = 1. - smoothstep(descida - .8, descida, uv.y - ondas);
+        cheia = max(cheia, smoothstep(volta, volta + .8, uv.y + ondas) * vao(uReabre, distancia) * (1. - smoothstep(.75, 1., uReabre)));
+        cheia *= vao(uSome, distancia) * (1. - smoothstep(.75, 1., uSome)) * desceu;
         // No pé do palco ela nunca sai de todo, até a lista aparecer: é o que avisa que a página continua.
-        cheia = max(cheia, .5 * smoothstep(.78, .98, uv.y + (d - .5) * .26) * (1. - smoothstep(0., .4, uSome)));
+        cheia = max(cheia, .5 * smoothstep(.78, .98, uv.y + (d - .5) * .26) * (1. - smoothstep(0., .4, uSome)) * desceu);
         // E no alto fica a mesma da tela inicial, de cabeça pra baixo: é o que avisa que, subindo, a bola está lá.
-        cheia = max(cheia, .54 * smoothstep(0., .27, .27 - uv.y) * smoothstep(0., .3, uSome));
+        cheia = max(cheia, .54 * smoothstep(0., .27, .27 - uv.y) * smoothstep(0., .3, max(uSome, 1. - uDesce)));
     } else {
         // Atrás da mesa: densa perto do tampo, rala no alto.
         cheia = exp(-max(0., uMesa - uv.y) * 1.5);
@@ -91,15 +98,17 @@ export type Estado = {
     sobe: number;
     /** 0 a 1: a fumaça da frente se abre a partir da bola. */
     abre: number;
-    /** 0 a 1: na saída, a fumaça da frente sobe de novo e cobre a bola. */
+    /** 0 a 1: na saída, a fumaça da frente sobe de novo e cobre a bola. Na volta, de 1 a 0, ela se abre na bola. */
     fecha: number;
-    /** 0 a 1: a fumaça que cobriu a bola se abre e deixa ver o que vem depois. */
+    /** 0 a 1: a fumaça que cobriu a bola se abre e deixa ver o que vem depois. Na volta, de 1 a 0, ela desce do alto e cobre. */
     some: number;
 };
 
 /** A fumaça é macia: basta conta pequena, que o navegador estica sem ninguém ver. */
 const LADO_MAIOR = 420;
 const LADO_DA_BRUMA = 220;
+
+const macio = (x: number) => (1 - Math.cos(Math.PI * x)) / 2;
 
 /** Uma placa de vídeo só, que pinta as três camadas. Sem ela devolve null, e a cena aparece sem fumaça. */
 export function ligarFumaca(frente: HTMLCanvasElement, fundo: HTMLCanvasElement, bruma: HTMLCanvasElement) {
@@ -131,9 +140,13 @@ export function ligarFumaca(frente: HTMLCanvasElement, fundo: HTMLCanvasElement,
     gl.vertexAttribPointer(canto, 2, gl.FLOAT, false, 0, 0);
 
     const u = (nome: string) => gl.getUniformLocation(programa, nome);
-    const [uTela, uTempo, uSobe, uAbre, uFecha, uSome, uMesa, uProporcao, uBola, uCamada] = ['uTela', 'uTempo', 'uSobe', 'uAbre', 'uFecha', 'uSome', 'uMesa', 'uProporcao', 'uBola', 'uCamada'].map(u);
+    const [uTela, uTempo, uSobe, uAbre, uFecha, uReabre, uSome, uDesce, uMesa, uProporcao, uBola, uCamada] = ['uTela', 'uTempo', 'uSobe', 'uAbre', 'uFecha', 'uReabre', 'uSome', 'uDesce', 'uMesa', 'uProporcao', 'uBola', 'uCamada'].map(u);
 
     bruma.width = bruma.height = LADO_DA_BRUMA;
+
+    // Cada trecho da saída tem um desenho pra descer a página e outro pra subir. Só troca numa das pontas dele, onde os dois são iguais: virar no meio do caminho não dá pulo.
+    let reabrindo = false;
+    let descendo = false;
 
     function camada(qual: number, destino: HTMLCanvasElement) {
         const { width, height } = destino;
@@ -170,8 +183,12 @@ export function ligarFumaca(frente: HTMLCanvasElement, fundo: HTMLCanvasElement,
             gl.uniform1f(uTempo, segundos);
             gl.uniform1f(uSobe, sobe);
             gl.uniform1f(uAbre, abre);
-            gl.uniform1f(uFecha, fecha);
-            gl.uniform1f(uSome, some);
+            if (fecha === 0 || fecha === 1) reabrindo = fecha === 1;
+            if (some === 0 || some === 1) descendo = some === 1;
+            gl.uniform1f(uFecha, reabrindo ? 1 : fecha);
+            gl.uniform1f(uReabre, reabrindo ? macio(1 - fecha) : 0);
+            gl.uniform1f(uSome, descendo ? 0 : macio(some));
+            gl.uniform1f(uDesce, descendo ? 1 - some : 1);
             camada(1, frente);
             if (abre === 0) return;
             camada(0, fundo);

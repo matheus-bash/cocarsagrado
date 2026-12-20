@@ -8,7 +8,7 @@ gsap.registerPlugin(ScrollTrigger);
 
 const QUADRO = 1000 / 30;
 
-/** A fumaça vem presa na página. Com o palco preso na tela, ela sobe, toma tudo e se abre na bola; depois toma a tela de novo e se abre no que vem `depois`. */
+/** A fumaça vem presa na página. Com o palco preso na tela, ela sobe, toma tudo e se abre na bola; depois toma a tela de novo e se abre no que vem `depois`. Na volta ela desce do alto, toma a tela e se abre na bola. */
 export function ligarBola(passagem: HTMLElement, depois: HTMLElement) {
     const peca = <T extends HTMLElement = HTMLElement>(classe: string) => passagem.querySelector<T>(`.${classe}`)!;
     const palco = peca('bc-palco');
@@ -75,7 +75,7 @@ export function ligarBola(passagem: HTMLElement, depois: HTMLElement) {
             .to(estado, { fecha: 1, duration: 33 }, 94)
             .to([mundo, fundo], { autoAlpha: 0, duration: 1 }, 127)
             .fromTo(depois, { autoAlpha: 0 }, { autoAlpha: 1, duration: 1 }, 128)
-            .to(estado, { some: 1, duration: 38, ease: 'sine.inOut' }, 129)
+            .to(estado, { some: 1, duration: 38 }, 129)
             .to({}, { duration: 5 }, 167);
 
         // Subindo depressa, a cena não pode soltar da tela ainda atrasada: quanto mais perto de soltar, menor o atraso, e 8 lvh antes ela já está no começo.
