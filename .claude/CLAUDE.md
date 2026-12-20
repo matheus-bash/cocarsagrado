@@ -15,6 +15,7 @@ Completa o `CLAUDE.md` da raiz. Cada item é uma armadilha em que o trabalho já
 - Cena presa com `scrub` solta da tela ainda atrasada quando se sobe depressa: limitar o atraso pela posição real perto de onde ela solta (19/12/2026, fumaça da bola).
 - O que fica preso embaixo (`position: sticky; bottom`) e passa da altura da tela mostra o fim em vez do começo: descontar a altura que sobra (20/12/2026, "Quem é a Camila" depois da bola).
 - Peça com `transform` pinta a sombra por cima do texto vizinho e o escurece: o texto leva `position: relative` (20/12/2026, retrato e livros da Camila).
+- Cena ligada à rolagem se confere também subindo: o desenho da descida tocado ao contrário pode vir do lado errado, e aí a subida precisa do próprio (20/12/2026, fumaça da volta pra bola).
 - Rolagem rápida se confere gravando a tela (`Page.startScreencast`): `page.screenshot` com a página andando sai deslocado (19/12/2026, fumaça da bola).
 
 ## Como este arquivo cresce
