@@ -16,7 +16,7 @@ const { titulo, descricao } = Astro.props;
 		<meta name="viewport" content="width=device-width, initial-scale=1" />
 		<title>{titulo}</title>
 		<meta name="description" content={descricao} />
-		<meta name="theme-color" content="#060a17" />
+		<meta name="theme-color" content="#0b1638" />
 		<link rel="icon" type="image/svg+xml" href="/favicon.svg" />
 		<link rel="icon" href="/favicon.ico" />
 		<Font cssVariable="--fonte-matheus" preload />
@@ -30,16 +30,22 @@ const { titulo, descricao } = Astro.props;
 
 <style is:global>
 	html:has(.mt-pagina) {
-		/* No body só, o celular ainda alarga a página com as fitas que passam da tela. */
+		/* No body só, o celular ainda alarga a página com o que passa da tela. */
 		overflow-x: clip;
-		background: #060a17;
+		background: #0b1638;
 	}
 
 	.mt-pagina {
+		/* A largura de cada faixa de fitas, e quanto dela as fitas ocupam de fato: o texto começa depois. */
+		--mt-fitas: clamp(88px, 44.7px + 13.93vw, 300px);
+		--mt-beira: calc(var(--mt-fitas) * 0.81);
+
 		margin: 0;
 		overflow-x: clip;
-		background: radial-gradient(120% 70lvh at 50% 0, #111a3a, #060a17 70%) no-repeat #060a17;
+		background: #0b1638;
 		color: #e9edf5;
 		-webkit-font-smoothing: antialiased;
 	}
+
+	.mt-pano { position: relative; }
 </style>

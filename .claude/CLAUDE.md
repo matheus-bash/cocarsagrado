@@ -28,6 +28,16 @@ Completa o `CLAUDE.md` da raiz. Cada item é uma armadilha em que o trabalho já
 - Animação que não acaba para quando sai da tela: flutuando sem ninguém ver, pesa na rolagem inteira (20/12/2026, cartas da abertura da Camila).
 - Antes de comparar medida de antes e depois, conferir que a página medida abriu: build em outro disco falha e o servidor entrega página vazia, que parece rápida (20/12/2026, travadas na rolagem da Camila).
 
+## Imagem
+
+- O que tem que parecer tecido de verdade (brilho, dobra, sombra) vem de render ou foto, não de forma em CSS ou SVG, que sai chapada (20/12/2026, estandarte recusado do commit 428490d).
+- Imagem com sombra não termina na beirada com sombra: ela some antes, senão a beirada aparece como um risco no fundo (20/12/2026, fitas do Matheus).
+- Pedaços de imagem empilhados não se emendam a seco: em tela de escala quebrada a emenda vira um risco. O de baixo sobe por baixo do de cima, só com o que é opaco (20/12/2026, fitas do Matheus).
+
+## Trabalho pesado
+
+- Render ou lote que prende o processador por muito tempo não roda no notebook do Matheus (foi a 98 °C): vai pro GitHub, como em `.github/workflows/fitas.yml`, e antes se pergunta a ele (20/12/2026, pedido do Matheus).
+
 ## Como este arquivo cresce
 
 Quem grava aqui é o `host`, sem esperar aprovação; o Matheus revisa depois.

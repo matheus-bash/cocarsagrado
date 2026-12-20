@@ -1,0 +1,132 @@
+---
+import { Picture } from 'astro:assets';
+import rosaD from '../../assets/matheus/rosa-d.png';
+import rosaE from '../../assets/matheus/rosa-e.png';
+import medidas from './fitas.json';
+
+// As imagens das fitas saem do scripts/fitas/gerar.mjs. As medidas vêm em metros da cena; na tela, a largura da faixa dá a escala.
+const { pasta, larguras, faixa, topo, rosa } = medidas;
+
+// Onde a rosa fica dentro da imagem dela: o resto é a sombra.
+const miolo = { x: 235 / 492, y: 195 / 421, largura: 410 / 492 };
+const larguraDaRosa = rosa.largura / miolo.largura;
+const naFaixa = (metros: number) => `calc(var(--mt-fitas) * ${(metros / faixa).toFixed(4)})`;
+const alturaDaRosa = (larguraDaRosa * rosaE.height) / rosaE.width;
+
+const lados = [
+	{ lado: 'e', imagem: rosaE, beira: `left:${naFaixa(rosa.x - miolo.x * larguraDaRosa)}` },
+	{ lado: 'd', imagem: rosaD, beira: `right:${naFaixa(rosa.x - (1 - miolo.x) * larguraDaRosa)}` },
+];
+const tamanho = '(min-width: 1834px) 300px, calc(44.7px + 13.93vw)';
+---
+
+<div class="mt-fitas" aria-hidden="true">
+	{
+		lados.map(({ lado, imagem, beira }) => (
+			<div class={`mt-fitas-lado mt-fitas-lado--${lado}`} data-lado={lado}>
+				<div class="mt-fitas-corte">
+					<picture>
+						<source type="image/avif" srcset={larguras.map((l) => `${pasta}/${lado}-topo-${l}.avif ${l}w`).join(', ')} sizes={tamanho} />
+						<img class="mt-fitas-topo" src={`${pasta}/${lado}-topo-300.webp`} width={faixa * 1000} height={topo * 1000} alt="" fetchpriority="high" />
+					</picture>
+				</div>
+				<Picture
+					class="mt-fitas-rosa"
+					style={`${beira};top:${naFaixa(rosa.y - miolo.y * alturaDaRosa)};width:${naFaixa(larguraDaRosa)}`}
+					src={imagem}
+					formats={['avif', 'webp']}
+					widths={[200, 300, imagem.width]}
+					sizes="(min-width: 1834px) 384px, calc(57px + 17.8vw)"
+					alt=""
+					loading="eager"
+				/>
+			</div>
+		))
+	}
+</div>
+
+<script>
+	import m from './fitas.json';
+
+	const pano = document.querySelector<HTMLElement>('.mt-fitas')!;
+	const lados = [...pano.querySelectorAll<HTMLElement>('.mt-fitas-lado')];
+	let feito = '';
+
+	function imagem(nome: string, largura: number, de: number, altura: number) {
+		const quadro = document.createElement('picture');
+		const avif = document.createElement('source');
+		const img = document.createElement('img');
+
+		quadro.className = 'mt-fitas-feito';
+		avif.type = 'image/avif';
+		avif.srcset = m.larguras.map((l) => `${m.pasta}/${nome}-${l}.avif ${l}w`).join(', ');
+		avif.sizes = `${Math.ceil(largura)}px`;
+		img.alt = '';
+		img.loading = 'lazy';
+		img.decoding = 'async';
+		img.style.top = `${de}px`;
+		img.style.height = `${altura}px`;
+		quadro.append(avif, img);
+		img.src = `${m.pasta}/${nome}-300.webp`;
+
+		return quadro;
+	}
+
+	// As fitas descem em pedaços até a última ponta cortada que cabe antes do pé da página.
+	function montar() {
+		const largura = lados[0].getBoundingClientRect().width;
+		const metro = largura / m.faixa;
+		const cabe = Math.floor((pano.offsetHeight - 12 - (m.topo + m.ponta - 0.015) * metro) / (m.passo * metro));
+		const j = Math.max(-1, cabe);
+		const chave = `${j}|${largura}`;
+
+		if (chave === feito) return;
+		feito = chave;
+
+		// Cada imagem sobe um pouco por baixo da de cima, só com as fitas: emenda seca deixa um risco em tela de escala quebrada.
+		const emenda = m.emenda * metro;
+		const linha = (m.topo + j * m.passo) * metro;
+		const inteiros = Math.max(0, Math.ceil((j * m.passo) / m.pedaco));
+
+		for (const lado of lados) {
+			const nome = lado.dataset.lado;
+			const corte = lado.querySelector<HTMLElement>('.mt-fitas-corte')!;
+
+			lado.querySelectorAll('.mt-fitas-feito').forEach((velho) => velho.remove());
+			corte.style.height = `${linha}px`;
+
+			for (let k = 0; k < inteiros; k++) {
+				corte.append(imagem(`${nome}-p${k % m.pedacos}`, largura, (m.topo + k * m.pedaco) * metro - emenda, m.pedaco * metro + emenda));
+			}
+
+			lado.append(imagem(`${nome}-f${j < 0 ? 0 : 1 + (j % m.pontas)}`, largura, linha - emenda, m.ponta * metro + emenda));
+		}
+	}
+
+	new ResizeObserver(montar).observe(pano);
+</script>
+
+<style is:global>
+	/* Fundo da página inteira: fica atrás do texto e não entra na conta da altura. */
+	.mt-fitas {
+		position: absolute;
+		z-index: 0;
+		inset: 0;
+		overflow: clip;
+		pointer-events: none;
+	}
+
+	.mt-fitas-lado { position: absolute; top: 0; width: var(--mt-fitas); }
+	.mt-fitas-lado--e { left: 0; }
+	.mt-fitas-lado--d { right: 0; }
+
+	.mt-fitas-corte { position: relative; overflow: clip; }
+
+	.mt-fitas-topo,
+	.mt-fitas-feito img { display: block; width: 100%; }
+
+	.mt-fitas-topo { height: auto; }
+	.mt-fitas-feito img { position: absolute; left: 0; }
+
+	.mt-fitas-rosa { position: absolute; z-index: 1; height: auto; }
+</style>

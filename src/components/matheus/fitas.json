@@ -1,0 +1,21 @@
+{
+	"pasta": "/matheus/fitas/8f1d761c",
+	"larguras": [
+		200,
+		300,
+		420
+	],
+	"faixa": 0.105,
+	"topo": 0.34,
+	"pedaco": 0.425,
+	"pedacos": 12,
+	"passo": 0.15,
+	"pontas": 34,
+	"ponta": 0.3,
+	"emenda": 0.002,
+	"rosa": {
+		"x": 0.06,
+		"y": 0.058,
+		"largura": 0.112
+	}
+}

@@ -7,10 +7,10 @@
 
 <style is:global>
 	.mt-quem {
+		position: relative;
+		z-index: 1;
 		box-sizing: border-box;
-		max-width: 44em;
-		margin: 0 auto;
-		padding: clamp(44px, 9svh, 96px) calc(var(--mt-borda) + 26px) clamp(54px, 11svh, 120px);
+		padding: clamp(44px, 9svh, 96px) max(var(--mt-beira), (100% - 40em) / 2) clamp(54px, 11svh, 120px);
 		font-family: var(--fonte-matheus-texto);
 		font-size: clamp(1.14rem, 0.35vw + 1.04rem, 1.36rem);
 		line-height: 1.55;
@@ -23,10 +23,8 @@
 		font-weight: 700;
 		line-height: 1.08;
 		text-align: center;
+		text-wrap: balance;
 		color: #f1f3f8;
-		text-shadow:
-			0 1px 0 #7d879c,
-			2px 4px 3px rgb(4 9 23 / 0.7);
 	}
 
 	.mt-quem p { margin: 0; text-wrap: pretty; }
