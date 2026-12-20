@@ -1,0 +1,45 @@
+---
+import { Font } from 'astro:assets';
+
+interface Props {
+	titulo: string;
+	descricao: string;
+}
+
+const { titulo, descricao } = Astro.props;
+---
+
+<!doctype html>
+<html lang="pt-BR">
+	<head>
+		<meta charset="utf-8" />
+		<meta name="viewport" content="width=device-width, initial-scale=1" />
+		<title>{titulo}</title>
+		<meta name="description" content={descricao} />
+		<meta name="theme-color" content="#060a17" />
+		<link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+		<link rel="icon" href="/favicon.ico" />
+		<Font cssVariable="--fonte-matheus" preload />
+		<Font cssVariable="--fonte-matheus-texto" />
+		<slot name="head" />
+	</head>
+	<body class="mt-pagina">
+		<slot />
+	</body>
+</html>
+
+<style is:global>
+	html:has(.mt-pagina) {
+		/* No body só, o celular ainda alarga a página com as fitas que passam da tela. */
+		overflow-x: clip;
+		background: #060a17;
+	}
+
+	.mt-pagina {
+		margin: 0;
+		overflow-x: clip;
+		background: radial-gradient(120% 70lvh at 50% 0, #111a3a, #060a17 70%) no-repeat #060a17;
+		color: #e9edf5;
+		-webkit-font-smoothing: antialiased;
+	}
+</style>

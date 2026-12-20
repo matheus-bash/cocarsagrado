@@ -1,0 +1,75 @@
+---
+import { espadas, nomeEmArco, penca } from './desenho';
+---
+
+<section class="mt-abertura">
+	<div class="mt-brasao">
+		<Fragment set:html={nomeEmArco()} />
+		<Fragment set:html={espadas()} />
+		<Fragment set:html={penca()} />
+		<Fragment set:html={espadas()} />
+	</div>
+	<h1 class="mt-frase"><span>Os búzios respondem.</span> <span>O dia quem marca é você.</span></h1>
+</section>
+
+<style is:global>
+	.mt-abertura {
+		box-sizing: border-box;
+		display: grid;
+		align-content: center;
+		justify-items: center;
+		gap: clamp(18px, 4svh, 44px);
+		min-height: calc(100svh - 26px);
+		padding: clamp(40px, 8svh, 84px) calc(var(--mt-borda) + 14px) clamp(30px, 6svh, 64px);
+	}
+
+	/* A penca no meio e um pé de espada-de-são-jorge de cada lado, como um brasão. */
+	.mt-brasao {
+		display: grid;
+		grid-template-columns: minmax(0, 0.34fr) minmax(0, 1fr) minmax(0, 0.34fr);
+		align-items: end;
+		width: min(100%, 62svh, 700px);
+	}
+
+	.mt-nome,
+	.mt-penca,
+	.mt-espadas { display: block; width: 100%; height: auto; overflow: visible; }
+
+	.mt-nome { grid-column: 1 / -1; justify-self: center; width: 80%; margin-bottom: 5%; }
+
+	.mt-nome text { font-family: var(--fonte-matheus); font-size: 37px; font-weight: 700; letter-spacing: 0.1em; }
+	.mt-letras { fill: url(#mt-prata); stroke: #5c667d; stroke-width: 0.7; }
+	.mt-sombra-nome { fill: #040917; opacity: 0.6; }
+
+	.mt-espadas { margin-bottom: 4%; }
+	.mt-espadas:last-child { transform: scaleX(-1); }
+
+	.mt-folhas path { fill: url(#mt-folha); stroke: url(#mt-ouro); stroke-width: 4.6; stroke-linejoin: round; }
+	.mt-sombra-folha path { fill: #040917; stroke: #040917; stroke-width: 4.6; opacity: 0.55; }
+
+	.mt-frase span { display: block; }
+
+	.mt-ferro { animation: mt-pender var(--volta) ease-in-out var(--atraso) infinite alternate; }
+
+	@keyframes mt-pender {
+		from { transform: rotate(-2.2deg); }
+		to { transform: rotate(2.4deg); }
+	}
+
+	.mt-frase {
+		position: relative;
+		max-width: 15em;
+		margin: 0;
+		font-family: var(--fonte-matheus);
+		font-size: clamp(2.1rem, min(8.6vw, 6svh), 4.4rem);
+		font-weight: 700;
+		line-height: 1.08;
+		text-align: center;
+		text-wrap: balance;
+		color: #f1f3f8;
+
+		text-shadow:
+			0 1px 0 #7d879c,
+			2px 4px 3px rgb(4 9 23 / 0.7);
+	}
+</style>
