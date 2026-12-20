@@ -54,29 +54,38 @@ void main(){
     float d2 = campo((p + ate / max(longe, .15) * .07) * escala + (uCamada == 1 ? 0. : 14.));
     float luz = clamp(.45 + (d - d2) * 1.1, 0., 1.);
     float clarao = exp(-longe * 2.1);
-    float cheia, pe = 0.;
+    float cheia;
+    // A altura acima da borda de baixo da tela, e o quanto a pessoa já rolou desde a tela inicial, onde uSobe já vale 22/112 (a beirada da seção que aparece nela).
+    float altura = uChao - uv.y, rolou = clamp((uSobe - .196) / .804, 0., 1.), entra = smoothstep(0., .5, rolou);
+    // Rente à borda de baixo da tela o grão dela é mais miúdo: não abre buraco nem junta num tufo de um lado só.
+    float corpo = d;
+    if (uCamada == 1) {
+        float miudo = nuvem(p * vec2(3.4, 5.4) + 61.7 + vec2(uTempo * .02, uTempo * .06)), rente = 1. - smoothstep(.02, .38, altura);
+        corpo = mix(d, .24 + .16 * d + .5 * smoothstep(.25, .7, miudo), rente);
+        luz = clamp(luz + (miudo - .5) * 1.1 * rente, 0., 1.);
+    }
     // Enquanto o palco ainda entra na tela, o alto dele fica limpo, sem linha de corte.
-    float beira = mix(smoothstep(0., .4, uv.y), 1., uPreso);
+    float beira = mix(smoothstep(0., mix(.08, .4, entra), uv.y), 1., uPreso);
 
     if (uCamada == 1) {
-        // Sobe do pé da tela e depois se abre a partir da bola.
-        float topo = mix(1.05, -.75, uSobe);
-        cheia = smoothstep(topo, topo + .8, uv.y + (d - .5) * .3);
+        // Uma fumaça só: espera rala na borda de baixo da tela inicial, sobe com a rolagem até tomar tudo e se abre a partir da bola.
+        float beirada = .14 - .3 * (1. - uConvida), ralo = .54;
+        float alcance = beirada + .35 * rolou + 1.2 * rolou * rolou * rolou, macia = mix(.1, .45, entra);
+        cheia = 1. - smoothstep(alcance - macia, alcance + macia, altura - (corpo - .5) * mix(.26, .3, entra));
+        cheia *= mix(ralo, 1., smoothstep(0., .35, rolou));
         vec2 q = (p - b) / vec2(max(uProporcao * .5, uBola.z * 1.2), .62);
         float raio = mix(-.85, 1.55, uAbre);
         cheia *= mix(1., smoothstep(raio - .45, raio + .55, length(q) + (d - .5) * .5), smoothstep(0., .12, uAbre));
         // Aberta, sobra um fio de fumaça rente ao fundo da mesa, fora da bola.
-        float rente = (uv.y - uMesa) / .085;
-        cheia = max(cheia, .42 * exp(-rente * rente) * uAbre * smoothstep(uBola.z * .95, uBola.z * 1.5, longe));
+        float fio = (uv.y - uMesa) / .085;
+        cheia = max(cheia, .42 * exp(-fio * fio) * uAbre * smoothstep(uBola.z * .95, uBola.z * 1.5, longe));
         // Na saída sobe outra vez até tomar a tela e torna a se abrir, do meio pra fora, até não sobrar nada.
         float volta = mix(1.2, -1., uFecha), vao = mix(-.85, 1.55, uSome);
         cheia = max(cheia, smoothstep(volta, volta + .8, uv.y + (d - .5) * .3));
         cheia *= mix(1., smoothstep(vao - .45, vao + .55, length(q) + (d - .5) * .5), smoothstep(0., .12, uSome));
         cheia *= 1. - smoothstep(.75, 1., uSome);
-        // Na borda de baixo da tela sempre sobra um pouco: é o que avisa que a página continua. Na tela inicial, mais alta.
-        float fiapo = nuvem(p * vec2(3., 4.5) + vec2(uTempo * .03, uTempo * .07));
-        pe = 1. - smoothstep(-.02, .1, uChao - uv.y - (fiapo - .32) * .34 - .075 * (1. - uPreso));
-        pe *= uConvida * (1. - smoothstep(0., .4, uSome)) * mix(smoothstep(0., .07, uv.y), 1., uPreso);
+        // Na borda de baixo ela nunca sai de todo, até a lista aparecer: é o que avisa que a página continua.
+        cheia = max(cheia, ralo * (1. - smoothstep(beirada - .1, beirada + .1, altura - (corpo - .5) * .26)) * (1. - smoothstep(0., .4, uSome)));
     } else {
         // Atrás da mesa: densa perto do tampo, rala no alto.
         cheia = exp(-max(0., uMesa - uv.y) * 1.5) * smoothstep(0., .3, uSobe);
@@ -85,12 +94,10 @@ void main(){
 
     cheia *= beira;
     float corte = 1. - cheia * 1.9;
-    float a = smoothstep(corte, corte + .95, d) * smoothstep(0., .25, cheia) * (uCamada == 1 ? 1. : .82);
-    float clara = pe * (1. - a);
-    a = max(a, pe * .92);
-    vec3 cor = mix(vec3(.105, .065, .155), vec3(.68, .585, .80), (.35 * d + .65 * luz) * (.30 + .85 * clarao));
+    float a = smoothstep(corte, corte + .95, corpo) * smoothstep(0., .25, cheia) * (uCamada == 1 ? 1. : .82);
+    float piso = uCamada == 1 ? mix(.6, .30, smoothstep(0., .6, altura)) : .30;
+    vec3 cor = mix(vec3(.105, .065, .155), vec3(.68, .585, .80), (.35 * corpo + .65 * luz) * (piso + .85 * clarao));
     cor += vec3(.34, .22, .50) * clarao * .28;
-    cor = mix(cor, mix(vec3(.25, .18, .38), vec3(.66, .55, .84), .3 * d + .7 * luz + .22 * (1. - uPreso)), clara);
     cor += (sorte(gl_FragCoord.xy + fract(uTempo)) - .5) * .012;
     gl_FragColor = vec4(cor * a, a);
 }`;
