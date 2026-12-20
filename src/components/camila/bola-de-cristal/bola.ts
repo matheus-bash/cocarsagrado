@@ -16,7 +16,7 @@ export function ligarBola(passagem: HTMLElement, depois: HTMLElement) {
     const fundo = peca<HTMLCanvasElement>('bc-fumaca--fundo');
     const desenhar = ligarCenario(palco);
     const fumaca = ligarFumaca(peca<HTMLCanvasElement>('bc-fumaca--frente'), fundo, peca<HTMLCanvasElement>('bc-bruma'));
-    const estado: Estado = { sobe: 0, abre: 0, fecha: 0, some: 0 };
+    const estado: Estado = { sobe: 0, abre: 0, fecha: 0, some: 0, preso: 1, chao: 1, convida: 0 };
     let medidas: Medidas | null = null;
 
     function medir() {
@@ -53,7 +53,7 @@ export function ligarBola(passagem: HTMLElement, depois: HTMLElement) {
 
         const rolar = gsap.timeline({ defaults: { ease: 'none' }, scrollTrigger: { trigger: passagem, start: 'top bottom', end: 'bottom bottom', scrub: 0.6 } });
 
-        // Os tempos são em alturas de tela (svh): somam a altura da seção.
+        // Os tempos são em alturas de tela (lvh): somam a altura da seção.
         rolar
             .to(estado, { sobe: 1, duration: 126 }, 0)
             .fromTo(mundo, { autoAlpha: 0 }, { autoAlpha: 1, duration: 24 }, 120)
@@ -65,10 +65,19 @@ export function ligarBola(passagem: HTMLElement, depois: HTMLElement) {
             .to(estado, { some: 1, duration: 76, ease: 'sine.inOut' }, 350)
             .to({}, { duration: 14 }, 426);
 
+        // Lido da tela, e não da rolagem amaciada: a barra do navegador do celular muda a altura dela no meio do caminho.
+        function situar() {
+            const altura = palco.clientHeight;
+
+            estado.preso = gsap.utils.clamp(0, 1, -passagem.getBoundingClientRect().top / altura / 0.18);
+            estado.chao = (window.innerHeight - palco.getBoundingClientRect().top) / altura;
+        }
+
         function rodar(agora: number) {
             quadro = requestAnimationFrame(rodar);
             if (agora - ultimo < QUADRO - 2) return;
             ultimo = agora;
+            situar();
             fumaca?.pintar(agora / 1000, estado);
         }
 
@@ -87,6 +96,7 @@ export function ligarBola(passagem: HTMLElement, depois: HTMLElement) {
             if (comecou) return;
             comecou = true;
             tamanho.observe(palco);
+            gsap.to(estado, { convida: 1, duration: 2.5, ease: 'sine.inOut' });
         };
 
         const relogio = window.setTimeout(comecar, 3600);

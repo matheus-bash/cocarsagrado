@@ -6,7 +6,7 @@ const VERTICE = 'attribute vec2 a;void main(){gl_Position=vec4(a,0.,1.);}';
 const FRAGMENTO = `
 precision highp float;
 uniform vec2 uTela;
-uniform float uTempo, uSobe, uAbre, uFecha, uSome, uMesa, uProporcao;
+uniform float uTempo, uSobe, uAbre, uFecha, uSome, uPreso, uChao, uConvida, uMesa, uProporcao;
 uniform vec3 uBola;
 uniform int uCamada;
 
@@ -54,9 +54,9 @@ void main(){
     float d2 = campo((p + ate / max(longe, .15) * .07) * escala + (uCamada == 1 ? 0. : 14.));
     float luz = clamp(.45 + (d - d2) * 1.1, 0., 1.);
     float clarao = exp(-longe * 2.1);
-    float cheia;
+    float cheia, pe = 0.;
     // Enquanto o palco ainda entra na tela, o alto dele fica limpo, sem linha de corte.
-    float beira = mix(smoothstep(0., .4, uv.y), 1., smoothstep(.7, .95, uSobe));
+    float beira = mix(smoothstep(0., .4, uv.y), 1., uPreso);
 
     if (uCamada == 1) {
         // Sobe do pé da tela e depois se abre a partir da bola.
@@ -73,6 +73,10 @@ void main(){
         cheia = max(cheia, smoothstep(volta, volta + .8, uv.y + (d - .5) * .3));
         cheia *= mix(1., smoothstep(vao - .45, vao + .55, length(q) + (d - .5) * .5), smoothstep(0., .12, uSome));
         cheia *= 1. - smoothstep(.75, 1., uSome);
+        // Na borda de baixo da tela sempre sobra um pouco: é o que avisa que a página continua.
+        float fiapo = nuvem(p * vec2(3., 4.5) + vec2(uTempo * .03, uTempo * .07));
+        pe = 1. - smoothstep(-.02, .1, uChao - uv.y - (fiapo - .32) * .34);
+        pe *= uConvida * (1. - smoothstep(0., .4, uSome)) * mix(smoothstep(0., .1, uv.y), 1., uPreso);
     } else {
         // Atrás da mesa: densa perto do tampo, rala no alto.
         cheia = exp(-max(0., uMesa - uv.y) * 1.5) * smoothstep(0., .3, uSobe);
@@ -82,8 +86,11 @@ void main(){
     cheia *= beira;
     float corte = 1. - cheia * 1.9;
     float a = smoothstep(corte, corte + .95, d) * smoothstep(0., .25, cheia) * (uCamada == 1 ? 1. : .82);
+    float clara = pe * (1. - a);
+    a = max(a, pe * .92);
     vec3 cor = mix(vec3(.105, .065, .155), vec3(.68, .585, .80), (.35 * d + .65 * luz) * (.30 + .85 * clarao));
     cor += vec3(.34, .22, .50) * clarao * .28;
+    cor = mix(cor, mix(vec3(.25, .18, .38), vec3(.66, .55, .84), .3 * d + .7 * luz), clara);
     cor += (sorte(gl_FragCoord.xy + fract(uTempo)) - .5) * .012;
     gl_FragColor = vec4(cor * a, a);
 }`;
@@ -97,6 +104,12 @@ export type Estado = {
     fecha: number;
     /** 0 a 1: a fumaça que cobriu a bola se abre e deixa ver o que vem depois. */
     some: number;
+    /** 0 a 1: o palco já encostou no alto da tela e ficou preso. */
+    preso: number;
+    /** Onde fica a borda de baixo da tela, em alturas do palco. */
+    chao: number;
+    /** 0 a 1: a fumaça que fica na borda de baixo da tela. */
+    convida: number;
 };
 
 /** A fumaça é macia: basta conta pequena, que o navegador estica sem ninguém ver. */
@@ -133,7 +146,7 @@ export function ligarFumaca(frente: HTMLCanvasElement, fundo: HTMLCanvasElement,
     gl.vertexAttribPointer(canto, 2, gl.FLOAT, false, 0, 0);
 
     const u = (nome: string) => gl.getUniformLocation(programa, nome);
-    const [uTela, uTempo, uSobe, uAbre, uFecha, uSome, uMesa, uProporcao, uBola, uCamada] = ['uTela', 'uTempo', 'uSobe', 'uAbre', 'uFecha', 'uSome', 'uMesa', 'uProporcao', 'uBola', 'uCamada'].map(u);
+    const [uTela, uTempo, uSobe, uAbre, uFecha, uSome, uPreso, uChao, uConvida, uMesa, uProporcao, uBola, uCamada] = ['uTela', 'uTempo', 'uSobe', 'uAbre', 'uFecha', 'uSome', 'uPreso', 'uChao', 'uConvida', 'uMesa', 'uProporcao', 'uBola', 'uCamada'].map(u);
 
     bruma.width = bruma.height = LADO_DA_BRUMA;
 
@@ -168,12 +181,15 @@ export function ligarFumaca(frente: HTMLCanvasElement, fundo: HTMLCanvasElement,
             gl.uniform1f(uMesa, m.yb / m.H);
             gl.uniform3f(uBola, m.cx / m.H, m.cy / m.H, m.R / m.H);
         },
-        pintar(segundos: number, { sobe, abre, fecha, some }: Estado) {
+        pintar(segundos: number, { sobe, abre, fecha, some, preso, chao, convida }: Estado) {
             gl.uniform1f(uTempo, segundos);
             gl.uniform1f(uSobe, sobe);
             gl.uniform1f(uAbre, abre);
             gl.uniform1f(uFecha, fecha);
             gl.uniform1f(uSome, some);
+            gl.uniform1f(uPreso, preso);
+            gl.uniform1f(uChao, chao);
+            gl.uniform1f(uConvida, convida);
             camada(1, frente);
             camada(0, fundo);
             if (abre > 0) camada(2, bruma);

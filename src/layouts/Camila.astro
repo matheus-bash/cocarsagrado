@@ -32,6 +32,8 @@ const { titulo, descricao } = Astro.props;
 
 <style is:global>
 	html:has(.cm-pagina) {
+		/* No body só, o corte vai pra janela e o celular ainda alarga a página com as cartas que passam da tela. */
+		overflow-x: clip;
 		background: #0d0619;
 	}
 
