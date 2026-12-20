@@ -7,6 +7,14 @@ Completa o `CLAUDE.md` da raiz. Cada item é uma armadilha em que o trabalho já
 - Cena presa na tela (`position: sticky`) tem altura em `lvh`, não `svh`: quando a barra do Safari encolhe, com `svh` sobra um vão embaixo (19/12/2026, print do iPhone 11).
 - `overflow-x: clip` vai também no `html`: só no `body`, o celular alarga a página com o que passa da tela, e `innerHeight` e as contas de rolagem saem erradas (19/12/2026, saída da bola).
 
+## Cena e animação
+
+- Canvas só se pinta depois de medido, e tela de entrada se confere desde o primeiro quadro, não só parada: antes da medida a fumaça saía em listras (19/12/2026, print do iPhone 11).
+- O que anda com a página fica preso em coordenadas da página: borda recalculada pela janela a cada quadro parece outro corpo e encolhe na rolagem (19/12/2026, fumaça da bola).
+- O que o script esconde na entrada nasce escondido no CSS, senão pisca antes de ele carregar (19/12/2026, lista da página da Camila).
+- Cena presa com `scrub` solta da tela ainda atrasada quando se sobe depressa: limitar o atraso pela posição real perto de onde ela solta (19/12/2026, fumaça da bola).
+- Rolagem rápida se confere gravando a tela (`Page.startScreencast`): `page.screenshot` com a página andando sai deslocado (19/12/2026, fumaça da bola).
+
 ## Como este arquivo cresce
 
 Quem grava aqui é o `host`, sem esperar aprovação; o Matheus revisa depois.
