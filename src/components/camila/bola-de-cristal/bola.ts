@@ -55,21 +55,21 @@ export function ligarBola(passagem: HTMLElement, depois: HTMLElement) {
 
         // Os tempos são em alturas de tela (lvh): somam a altura da seção.
         rolar
-            .to(estado, { sobe: 1, duration: 126 }, 0)
-            .fromTo(mundo, { autoAlpha: 0 }, { autoAlpha: 1, duration: 24 }, 120)
-            .to(estado, { abre: 1, duration: 129, ease: 'sine.inOut' }, 129)
-            .fromTo(mundo, { scale: 1.12 }, { scale: 1, duration: 138, ease: 'power2.out' }, 126)
-            .to(estado, { fecha: 1, duration: 65 }, 280)
-            .to([mundo, fundo], { autoAlpha: 0, duration: 3 }, 345)
-            .fromTo(depois, { autoAlpha: 0 }, { autoAlpha: 1, duration: 3 }, 348)
-            .to(estado, { some: 1, duration: 76, ease: 'sine.inOut' }, 350)
-            .to({}, { duration: 14 }, 426);
+            .to(estado, { sobe: 1, duration: 112 }, 0)
+            .fromTo(mundo, { autoAlpha: 0 }, { autoAlpha: 1, duration: 6 }, 111)
+            .to(estado, { abre: 1, duration: 58, ease: 'sine.inOut' }, 114)
+            .fromTo(mundo, { scale: 1.12 }, { scale: 1, duration: 61, ease: 'power2.out' }, 111)
+            .to(estado, { fecha: 1, duration: 33 }, 186)
+            .to([mundo, fundo], { autoAlpha: 0, duration: 1 }, 219)
+            .fromTo(depois, { autoAlpha: 0 }, { autoAlpha: 1, duration: 1 }, 220)
+            .to(estado, { some: 1, duration: 38, ease: 'sine.inOut' }, 221)
+            .to({}, { duration: 5 }, 259);
 
         // Lido da tela, e não da rolagem amaciada: a barra do navegador do celular muda a altura dela no meio do caminho.
         function situar() {
             const altura = palco.clientHeight;
 
-            estado.preso = gsap.utils.clamp(0, 1, -passagem.getBoundingClientRect().top / altura / 0.18);
+            estado.preso = gsap.utils.clamp(0, 1, -passagem.getBoundingClientRect().top / altura / 0.12);
             estado.chao = (window.innerHeight - palco.getBoundingClientRect().top) / altura;
         }
 
@@ -96,7 +96,7 @@ export function ligarBola(passagem: HTMLElement, depois: HTMLElement) {
             if (comecou) return;
             comecou = true;
             tamanho.observe(palco);
-            gsap.to(estado, { convida: 1, duration: 2.5, ease: 'sine.inOut' });
+            gsap.to(estado, { convida: 1, duration: 1.5, ease: 'sine.inOut' });
         };
 
         const relogio = window.setTimeout(comecar, 3600);

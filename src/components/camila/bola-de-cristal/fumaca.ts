@@ -73,10 +73,10 @@ void main(){
         cheia = max(cheia, smoothstep(volta, volta + .8, uv.y + (d - .5) * .3));
         cheia *= mix(1., smoothstep(vao - .45, vao + .55, length(q) + (d - .5) * .5), smoothstep(0., .12, uSome));
         cheia *= 1. - smoothstep(.75, 1., uSome);
-        // Na borda de baixo da tela sempre sobra um pouco: é o que avisa que a página continua.
+        // Na borda de baixo da tela sempre sobra um pouco: é o que avisa que a página continua. Na tela inicial, mais alta.
         float fiapo = nuvem(p * vec2(3., 4.5) + vec2(uTempo * .03, uTempo * .07));
-        pe = 1. - smoothstep(-.02, .1, uChao - uv.y - (fiapo - .32) * .34);
-        pe *= uConvida * (1. - smoothstep(0., .4, uSome)) * mix(smoothstep(0., .1, uv.y), 1., uPreso);
+        pe = 1. - smoothstep(-.02, .1, uChao - uv.y - (fiapo - .32) * .34 - .075 * (1. - uPreso));
+        pe *= uConvida * (1. - smoothstep(0., .4, uSome)) * mix(smoothstep(0., .07, uv.y), 1., uPreso);
     } else {
         // Atrás da mesa: densa perto do tampo, rala no alto.
         cheia = exp(-max(0., uMesa - uv.y) * 1.5) * smoothstep(0., .3, uSobe);
@@ -90,7 +90,7 @@ void main(){
     a = max(a, pe * .92);
     vec3 cor = mix(vec3(.105, .065, .155), vec3(.68, .585, .80), (.35 * d + .65 * luz) * (.30 + .85 * clarao));
     cor += vec3(.34, .22, .50) * clarao * .28;
-    cor = mix(cor, mix(vec3(.25, .18, .38), vec3(.66, .55, .84), .3 * d + .7 * luz), clara);
+    cor = mix(cor, mix(vec3(.25, .18, .38), vec3(.66, .55, .84), .3 * d + .7 * luz + .22 * (1. - uPreso)), clara);
     cor += (sorte(gl_FragCoord.xy + fract(uTempo)) - .5) * .012;
     gl_FragColor = vec4(cor * a, a);
 }`;
