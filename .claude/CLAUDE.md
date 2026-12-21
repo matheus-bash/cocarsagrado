@@ -38,6 +38,103 @@ Completa o `CLAUDE.md` da raiz. Cada item é uma armadilha em que o trabalho já
 
 - Render ou lote que prende o processador por muito tempo não roda no notebook do Matheus (foi a 98 °C): vai pro GitHub, como em `.github/workflows/fitas.yml`, e antes se pergunta a ele (20/12/2026, pedido do Matheus).
 
+## Rotina neste projeto
+
+A rotina do `host` e os arquivos do `thread` e do `probe` são gerais e moram em `~/.claude/`. Aqui fica só o que é do Cocar Sagrado. Onde este trecho diz diferente deles, vale este.
+
+### Host
+
+#### Quem decide o quê
+
+- Regra de negócio, preço, texto de oferta e o que o consulente vê e paga: é do Matheus. Vira pergunta curta, de sim ou não. No meio de um trabalho em várias etapas, o que as decisões dele já não respondem você decide pelo lado mais seguro pro dinheiro, registra no commit e lista pra ele no fim.
+- Decisão técnica grande (cara de desfazer, ou que alguém olharia e acharia que foi erro): é do Matheus. Aqui não vale decidir pelo lado mais seguro, nem no meio de um trabalho em várias etapas: pare e pergunte na hora, antes de delegar.
+
+#### Antes de delegar
+
+- Caminhos que fazem a mesma coisa: página, ilha, componente compartilhado.
+
+#### A pasta
+
+Uma worktree por pedido, com branch própria, saindo da `master`:
+
+```
+P=/home/matheus/Documentos/pessoal/cocarsagrado
+W=/home/matheus/Documentos/pessoal/cocarsagrado-wt-<nome>
+git -C $P worktree add -q -b wt/<nome> $W master
+cp -a --reflink=auto $P/node_modules $W/node_modules
+[ -f $P/.env ] && cp -a $P/.env $W/.env
+```
+
+- Dois agentes ao mesmo tempo: uma worktree pra cada, e só quando os arquivos de um não são os do outro.
+- Tarefa pequena você faz direto na `master`, sem `thread`, e diz que fez assim. Pequena é documento, configuração, texto, ou código de poucos arquivos que não toca pedido, cupom nem pagamento. A conferência é a mesma do `thread`: o build e os prints se a aparência mudou.
+
+#### Delegar
+
+- Animação e consulta à API contam como tela com regra: Opus, effort médio ou alto.
+- Arriscado: pedido, cupom e pagamento.
+- O projeto ainda não tem testes: "Testes esperados" não entra no recado.
+
+#### Revisão
+
+- Confira a regra da raiz: o site não calcula dinheiro.
+- `npm run build`: vale o resultado do relatório do `thread`, sem rodar de novo. Depois de uma rodada de correção ou de um ajuste seu, rode você o build uma vez antes do commit.
+- Decisão técnica grande, em "Perguntas em aberto", vai ao Matheus como a regra de negócio: uma por vez.
+- A base, pra conferir "Fica de fora", é a `master`.
+
+#### Commit
+
+- Revisão completa, `probe` respondido e build verde: commite sem esperar ordem, na branch da worktree.
+- A mensagem avisa variável nova, dependência nova e configuração de fora. Enquanto o projeto não tiver testes, a mensagem diz que entrou sem teste.
+- Traga pra `master` sem commit de merge: `git -C $W rebase master` se a `master` andou, depois `git -C $P merge --ff-only wt/<nome>`.
+- Build que quebrou por causa da alteração se corrige antes do commit. Erro que já acontecia antes: não mexa e avise o Matheus.
+
+#### Tela
+
+- Correção de comportamento que não muda o que se vê fica com o build.
+- Você olha os prints do relatório por cima, sem abrir o navegador de novo.
+- Tudo certo: apague a worktree e a branch (`git -C $P worktree remove $W` e `git -C $P branch -d wt/<nome>`).
+
+#### Subir
+
+- A base remota é a `origin/master`. Só diga "subiu" depois de conferir que o hash está nela.
+
+#### Armadilha nova
+
+- Vai no mesmo commit da documentação ou num commit só dela.
+
+### Thread
+
+Astro 7, React 19 nas ilhas, TypeScript estrito, CSS, GSAP com ScrollTrigger. Só o front: os dados vêm da API do Curumirim.
+
+#### Limites
+
+- A pasta é uma worktree: não toque na pasta principal do projeto.
+- O dev em `http://localhost:4321` roda o código da pasta principal, não o da sua. Tela mexida, você tira os prints: suba o `npm run dev` da sua pasta em outra porta (`-- --port <n>`) e abra no navegador sem janela (Playwright em `/home/matheus/Documentos/playwright`, `channel: 'chromium'`), em 1366 e 390, com o script e os prints no scratchpad. O script confere sozinho o texto que tem de aparecer, a falta de rolagem de lado e os erros de console. Os prints quem olha é o `host`: não abra as imagens. Terminou, derrube o servidor que subiu.
+- Não chame a API de produção do Curumirim pra gravar nada.
+
+#### Como trabalhar
+
+- O projeto ainda não tem testes: não monte a estrutura. Se o pedido traz lógica que pedia teste, diga isso no relatório. Em defeito e em refatoração, a prova é a reprodução na tela ou em script, com a saída de antes e a de depois.
+
+**Comandos da conferência**, na sua pasta:
+
+- `npm run build`: tem de terminar sem erro.
+- Erro que já acontecia antes da sua alteração: não mexa, e diga no relatório.
+
+#### Rodada de correção
+
+- Rode o `npm run build` de novo.
+
+#### Relatório
+
+- Os arquivos mexidos e a conferência dos grupos não entram: o `host` lê o diff e repete a conferência na revisão.
+- "Prints" diz também o que o script conferiu.
+
+### Probe
+
+- Valem os limites do `thread` acima: a pasta é a worktree do pedido e a tela se abre pelo `npm run dev` da pasta, em outra porta, que você derruba no fim.
+- O projeto não tem testes: a prova é o passo na tela ou um script no scratchpad. Não monte estrutura de teste.
+
 ## Como este arquivo cresce
 
 Quem grava aqui é o `host`, sem esperar aprovação; o Matheus revisa depois.
@@ -50,7 +147,7 @@ Aparece uma armadilha nova quando:
 
 O que a sessão faz:
 
-1. Confere se algum item já cobre. Se cobre e mesmo assim passou, melhora o item, não cria outro.
+1. Confere se algum item já cobre. Se cobre e mesmo assim passou, o texto não segurou: vê primeiro se dá pra barrar com tipo ou verificação (seção "Armadilha nova" do `host`); só se não der, melhora o item, não cria outro.
 2. Grava uma linha no grupo (cria o grupo se não existe), dizendo o que fazer, com a data e a origem (o commit, a execução ou o pedido) entre parênteses no fim.
 
 Item que deixou de valer (o código mudou, o teste passou a guardar): sai do mesmo jeito.

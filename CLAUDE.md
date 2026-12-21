@@ -34,8 +34,9 @@ O projeto ainda não tem testes automatizados nem CI.
 ## Como se trabalha aqui
 
 - Quem conversa com o Matheus é a sessão `host` (skill `host`): entende o pedido, delega o código ao agente `thread`, revisa o que volta e commita.
-- O `thread` (`.claude/agents/thread.md`) só escreve código, numa worktree com branch própria, e devolve sem commit.
-- Fim de um trabalho: build verde → revisão do `host` → commit pequeno em português na `master`. Push só com a ordem do Matheus.
+- O `thread` só escreve código, numa worktree com branch própria, e devolve sem commit. Depois da revisão, o agente `probe` tenta quebrar a alteração e só devolve defeito que provou rodando.
+- `host`, `thread` e `probe` são gerais e moram em `~/.claude/`. O que é deste projeto está em `.claude/CLAUDE.md`, na seção "Rotina neste projeto".
+- Fim de um trabalho: build verde → revisão do `host` → `probe` → commit pequeno em português na `master`. Push só com a ordem do Matheus.
 - Tela se confere uma vez, só quando a aparência mudou: o `thread` tira os prints no navegador sem janela, em 1366 e no celular, e o `host` olha os prints. O Matheus confere o trabalho pronto, no fim.
 - Todo `CLAUDE.md` abaixo deste guarda só armadilha, uma linha cada, pra o trabalho não cair de novo no mesmo lugar. Como a coisa funciona, o código mostra: não se descreve.
 - As armadilhas do projeto estão em `.claude/CLAUDE.md`.
