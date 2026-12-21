@@ -38,9 +38,10 @@ const { titulo, descricao } = Astro.props;
 	.mt-pagina {
 		/* A largura de cada faixa de fitas, e quanto dela as fitas ocupam de fato: o texto começa depois. */
 		--mt-fitas: clamp(88px, 44.7px + 13.93vw, 300px);
-		--mt-beira: calc(var(--mt-fitas) * 0.81);
-		/* A faixa do fundo escuro que sobra em volta do pano claro. */
+		/* A faixa do fundo escuro que sobra em volta do pano claro: em cima e embaixo, e dos lados, onde ela alarga mais com a tela. */
 		--mt-caminho: calc(var(--mt-fitas) * 0.6);
+		--mt-caminho-lado: clamp(56px, 16.2vw - 4px, 288px);
+		--mt-beira: max(var(--mt-fitas) * 0.81, var(--mt-caminho-lado) + 20px);
 
 		margin: 0;
 		overflow-x: clip;
@@ -58,7 +59,7 @@ const { titulo, descricao } = Astro.props;
 	.mt-pano::before {
 		content: '';
 		position: absolute;
-		inset: var(--mt-caminho);
+		inset: var(--mt-caminho) var(--mt-caminho-lado);
 		background: #869bc4;
 	}
 </style>
