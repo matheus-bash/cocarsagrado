@@ -39,6 +39,8 @@ const { titulo, descricao } = Astro.props;
 		/* A largura de cada faixa de fitas, e quanto dela as fitas ocupam de fato: o texto começa depois. */
 		--mt-fitas: clamp(88px, 44.7px + 13.93vw, 300px);
 		--mt-beira: calc(var(--mt-fitas) * 0.81);
+		/* A faixa do fundo escuro que sobra em volta do pano claro. */
+		--mt-caminho: calc(var(--mt-fitas) * 0.6);
 
 		margin: 0;
 		overflow-x: clip;
@@ -47,5 +49,16 @@ const { titulo, descricao } = Astro.props;
 		-webkit-font-smoothing: antialiased;
 	}
 
-	.mt-pano { position: relative; }
+	.mt-pano {
+		position: relative;
+		padding-bottom: var(--mt-caminho);
+	}
+
+	/* O pano claro por cima do escuro, por baixo das fitas e do texto. */
+	.mt-pano::before {
+		content: '';
+		position: absolute;
+		inset: var(--mt-caminho);
+		background: #869bc4;
+	}
 </style>
