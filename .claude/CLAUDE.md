@@ -1,5 +1,7 @@
 # Cocar Sagrado: armadilhas
 
+Regras de código que valem em todo projeto: @~/.claude/regras-de-codigo.md
+
 Completa o `CLAUDE.md` da raiz. Cada item é uma armadilha em que o trabalho já caiu neste projeto, anotada quando apareceu.
 
 ## Celular
