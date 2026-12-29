@@ -8,7 +8,7 @@ import { leques } from '../../components/camila/leques';
 import { modalidades, type Modalidade } from '../../components/camila/modalidades';
 import RegistrosAkashicos from '../../components/camila/registros-akashicos/RegistrosAkashicos.astro';
 import Camila from '../../layouts/Camila.astro';
-import { precoDoServico, servicosDoCurumirim } from '../../lib/curumirim';
+import { leiturasAVenda } from '../../lib/curumirim';
 
 export function getStaticPaths() {
 	return modalidades.map((modalidade) => ({ params: { modalidade: modalidade.slug }, props: modalidade }));
@@ -25,25 +25,7 @@ const cenas: Partial<Record<string, { Cena: typeof Dna; letra: number; entrelinh
 };
 const cena = cenas[slug];
 const letraDoLead = leque ?? cena;
-const servicos = await servicosDoCurumirim();
-
-// Ligado ao Curumirim, quem manda é ele: a leitura que saiu de venda lá some daqui.
-const aVenda = leituras.flatMap(({ slug, nome, entrega, texto }) => {
-	const servico = servicos?.get(slug);
-
-	if (servicos && !servico) return [];
-
-	return [
-		{
-			slug,
-			entrega,
-			nome: servico?.nome ?? nome,
-			texto: servico?.resumo ? [servico.resumo, ...texto.slice(1)] : texto,
-			ficha: servico?.ficha,
-			preco: servico && precoDoServico(servico),
-		},
-	];
-});
+const aVenda = await leiturasAVenda(leituras);
 
 const unica = aVenda.length === 1 ? aVenda[0] : undefined;
 

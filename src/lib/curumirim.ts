@@ -41,3 +41,27 @@ export function precoDoServico({ variacoes }: ServicoDoCurumirim) {
 
 	return `${precos.some((preco) => preco !== menor) ? 'a partir de ' : ''}${reais.format(menor)}`;
 }
+
+type LeituraDaPagina = { slug: string; nome: string; entrega: string; texto: string[] };
+
+/** Junta o texto da página com o que o Curumirim vende. Ligado a ele, quem manda é ele: a leitura que saiu de venda lá some daqui. */
+export async function leiturasAVenda(leituras: LeituraDaPagina[]) {
+	const servicos = await servicosDoCurumirim();
+
+	return leituras.flatMap(({ slug, nome, entrega, texto }) => {
+		const servico = servicos?.get(slug);
+
+		if (servicos && !servico) return [];
+
+		return [
+			{
+				slug,
+				entrega,
+				nome: servico?.nome ?? nome,
+				texto: servico?.resumo ? [servico.resumo, ...texto.slice(1)] : texto,
+				ficha: servico?.ficha,
+				preco: servico && precoDoServico(servico),
+			},
+		];
+	});
+}
