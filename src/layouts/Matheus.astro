@@ -1,6 +1,4 @@
 ---
-import { Font } from 'astro:assets';
-
 interface Props {
 	titulo: string;
 	descricao: string;
@@ -16,11 +14,9 @@ const { titulo, descricao } = Astro.props;
 		<meta name="viewport" content="width=device-width, initial-scale=1" />
 		<title>{titulo}</title>
 		<meta name="description" content={descricao} />
-		<meta name="theme-color" content="#031762" />
+		<meta name="theme-color" content="#ffffff" />
 		<link rel="icon" type="image/svg+xml" href="/favicon.svg" />
 		<link rel="icon" href="/favicon.ico" />
-		<Font cssVariable="--fonte-matheus" preload />
-		<Font cssVariable="--fonte-matheus-texto" />
 		<slot name="head" />
 	</head>
 	<body class="mt-pagina">
@@ -32,34 +28,12 @@ const { titulo, descricao } = Astro.props;
 	html:has(.mt-pagina) {
 		/* No body só, o celular ainda alarga a página com o que passa da tela. */
 		overflow-x: clip;
-		background: #031762;
+		background: #fff;
 	}
 
 	.mt-pagina {
-		/* A largura de cada faixa de fitas, e quanto dela as fitas ocupam de fato: o texto começa depois. */
-		--mt-fitas: clamp(88px, 44.7px + 13.93vw, 300px);
-		/* A faixa do fundo escuro que sobra em volta do pano claro: em cima e embaixo, e dos lados, onde ela alarga mais com a tela. */
-		--mt-caminho: calc(var(--mt-fitas) * 0.6);
-		--mt-caminho-lado: clamp(56px, 16.2vw - 4px, 288px);
-		--mt-beira: max(var(--mt-fitas) * 0.81, var(--mt-caminho-lado) + 20px);
-
 		margin: 0;
 		overflow-x: clip;
-		background: #031762;
-		color: #e9edf5;
-		-webkit-font-smoothing: antialiased;
-	}
-
-	.mt-pano {
-		position: relative;
-		padding-bottom: var(--mt-caminho);
-	}
-
-	/* O pano claro por cima do escuro, por baixo das fitas e do texto. */
-	.mt-pano::before {
-		content: '';
-		position: absolute;
-		inset: var(--mt-caminho) var(--mt-caminho-lado);
-		background: #869bc4;
+		background: #fff;
 	}
 </style>
