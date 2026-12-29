@@ -1,0 +1,125 @@
+---
+import Desenho from '../Desenho.astro';
+import type { Desenho as Nome } from '../desenhos';
+
+interface Props {
+	nome: string;
+	formatos: string[];
+	desenhos: Nome[];
+}
+
+const { nome, formatos, desenhos } = Astro.props;
+// O nome cabe numa linha no computador; no celular quebra em duas, e quem manda é a mais comprida.
+const palavras = nome.split(' ');
+const linhas = palavras.length > 1 ? [palavras.slice(0, -1).join(' '), palavras.at(-1)!] : [nome];
+const maior = Math.max(...linhas.map((linha) => linha.length));
+---
+
+<header class="mt-modalidade" style={`--letras:${nome.length};--maior:${maior}`}>
+	<h1 class="mt-modalidade-nome">
+		<span>{linhas.map((linha, i) => <>{i > 0 && ' '}<span>{linha}</span></>)}</span>
+		<small>{formatos.join(' · ')}</small>
+	</h1>
+	<div class={`mt-modalidade-desenhos mt-modalidade-desenhos--${desenhos.length}`} aria-hidden="true">
+		{desenhos.map((desenho) => <div><Desenho nome={desenho} sizes="(max-width: 820px) 34vw, 16vw" loading="eager" /></div>)}
+	</div>
+</header>
+
+<script>
+	import { gsap } from 'gsap';
+	import { ScrollTrigger } from 'gsap/ScrollTrigger';
+	import { coberta, quandoAbrir } from '../abrir';
+
+	gsap.registerPlugin(ScrollTrigger);
+
+	if (!matchMedia('(prefers-reduced-motion: reduce)').matches) {
+		const topo = document.querySelector<HTMLElement>('.mt-modalidade')!;
+		const pecas = topo.querySelectorAll('.mt-modalidade-desenhos > div');
+		const imagens = topo.querySelectorAll('.mt-modalidade-desenhos picture');
+
+		if (coberta()) gsap.set(pecas, { scale: 0, rotation: 45, yPercent: 50 });
+		quandoAbrir(() => gsap.fromTo(pecas, { scale: 0, rotation: 45, yPercent: 50 }, { scale: 1, rotation: 0, yPercent: 0, duration: 1.1, ease: 'expo.out', stagger: 0.07, delay: 0.15 }));
+
+		imagens.forEach((imagem, i) => {
+			gsap.to(imagem, { y: () => innerHeight * -(0.1 + (i % 3) * 0.09), rotation: i % 2 ? -8 : 8, ease: 'none', scrollTrigger: { trigger: topo, start: 'top top', end: 'bottom top', scrub: 0.3 } });
+		});
+	}
+</script>
+
+<style>
+	.mt-modalidade {
+		position: relative;
+		isolation: isolate;
+		display: grid;
+		place-items: center;
+		box-sizing: border-box;
+		height: 100svh;
+		min-height: 480px;
+		padding-top: var(--mt-topo);
+		overflow: clip;
+	}
+
+	.mt-modalidade-nome { display: grid; justify-items: center; font-weight: 400; mix-blend-mode: multiply; }
+
+	.mt-modalidade-nome > span {
+		font-family: var(--fonte-matheus);
+		font-size: min(188vw / var(--letras), 27vw, 46svh);
+		line-height: 0.92;
+		letter-spacing: -0.035em;
+		text-align: center;
+		white-space: nowrap;
+	}
+
+	.mt-modalidade-nome small {
+		order: -1;
+		margin-bottom: 0.5em;
+		color: var(--mt-marrom);
+		font-family: var(--fonte-matheus-inclinada);
+		font-size: clamp(1.2rem, 1.85vw, 2.1rem);
+		font-style: italic;
+		letter-spacing: -0.01em;
+	}
+
+	.mt-modalidade-desenhos { position: absolute; z-index: -1; inset: 0; }
+
+	.mt-modalidade-desenhos > div { position: absolute; width: 14vw; height: 27svh; will-change: transform; }
+	.mt-modalidade-desenhos :global(picture) { display: block; height: 100%; }
+	.mt-modalidade-desenhos :global(.mt-desenho) { display: block; width: 100%; height: 100%; object-fit: contain; }
+
+	/* O principal vai embaixo do nome; os outros em volta, os de cima mais apagados. */
+	.mt-modalidade-desenhos > div:nth-child(1) { bottom: 11svh; left: 42%; width: 16vw; }
+	.mt-modalidade-desenhos > div:nth-child(2) { top: 14svh; left: 7%; opacity: 0.42; }
+	.mt-modalidade-desenhos > div:nth-child(3) { top: 14svh; right: 7%; opacity: 0.42; }
+	.mt-modalidade-desenhos > div:nth-child(4) { bottom: 7svh; left: 13%; }
+	.mt-modalidade-desenhos > div:nth-child(5) { bottom: 8svh; right: 13%; }
+
+	.mt-modalidade-desenhos--3 > div { width: 17vw; height: 40svh; }
+	.mt-modalidade-desenhos--3 > div:nth-child(1) { bottom: auto; top: 33svh; left: 5%; width: 17vw; }
+	.mt-modalidade-desenhos--3 > div:nth-child(2) { top: auto; bottom: 7svh; left: 63%; opacity: 1; }
+	.mt-modalidade-desenhos--3 > div:nth-child(3) { right: 5%; opacity: 1; }
+
+	.mt-modalidade-desenhos--4 > div:nth-child(1) { left: 24%; bottom: 7svh; height: 30svh; }
+	.mt-modalidade-desenhos--4 > div:nth-child(2) { top: 13svh; left: 9%; }
+	.mt-modalidade-desenhos--4 > div:nth-child(4) { left: auto; right: 21%; bottom: 7svh; height: 24svh; }
+
+	@media (max-width: 820px) {
+		.mt-modalidade-nome > span { display: grid; font-size: min(196vw / var(--maior), 38vw, 26svh); line-height: 0.88; }
+		.mt-modalidade-nome small { margin-bottom: 0.9em; font-size: 1.2rem; }
+
+		.mt-modalidade-desenhos > div { width: 32vw; height: 17svh; }
+		.mt-modalidade-desenhos > div:nth-child(1) { bottom: 11svh; left: 32%; width: 36vw; }
+		.mt-modalidade-desenhos > div:nth-child(2) { top: 14svh; left: 6%; }
+		.mt-modalidade-desenhos > div:nth-child(3) { top: 14svh; right: 6%; }
+		.mt-modalidade-desenhos > div:nth-child(4) { bottom: 14svh; left: 3%; width: 27vw; height: 15svh; }
+		.mt-modalidade-desenhos > div:nth-child(5) { bottom: 14svh; right: 3%; width: 27vw; height: 15svh; }
+
+		.mt-modalidade-desenhos--3 > div { width: 40vw; height: 23svh; }
+		.mt-modalidade-desenhos--3 > div:nth-child(1) { top: 13svh; left: 6%; width: 40vw; }
+		.mt-modalidade-desenhos--3 > div:nth-child(2) { top: auto; bottom: 11svh; left: 6%; }
+		.mt-modalidade-desenhos--3 > div:nth-child(3) { top: auto; bottom: 12svh; right: 5%; }
+
+		.mt-modalidade-desenhos--4 > div:nth-child(1) { left: 6%; bottom: 12svh; height: 18svh; }
+		.mt-modalidade-desenhos--4 > div:nth-child(2) { top: 14svh; left: 8%; }
+		.mt-modalidade-desenhos--4 > div:nth-child(4) { left: auto; right: 6%; bottom: 14svh; width: 36vw; height: 15svh; }
+	}
+</style>

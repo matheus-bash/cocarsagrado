@@ -1,0 +1,87 @@
+---
+import Desenho from './Desenho.astro';
+import type { Desenho as Nome } from './desenhos';
+
+interface Props {
+	texto: string;
+	/** Com desenhos, a frase vai dentro do painel azul. */
+	desenhos?: Nome[];
+}
+
+const { texto, desenhos = [] } = Astro.props;
+const palavras = texto.split(' ');
+---
+
+<section class:list={['mt-frase', { 'mt-painel': desenhos.length }]} data-mt-botao={desenhos.length ? 'claro' : undefined}>
+	{desenhos.map((nome) => <Desenho class="mt-frase-desenho" nome={nome} sizes="(max-width: 820px) 34vw, 16vw" />)}
+	<p class="mt-titulo">{palavras.map((palavra, i) => <>{i > 0 && ' '}<span>{palavra}</span></>)}</p>
+</section>
+
+<script>
+	import { gsap } from 'gsap';
+	import { ScrollTrigger } from 'gsap/ScrollTrigger';
+
+	gsap.registerPlugin(ScrollTrigger);
+
+	if (!matchMedia('(prefers-reduced-motion: reduce)').matches) {
+		document.querySelectorAll<HTMLElement>('.mt-frase').forEach((secao) => {
+			gsap.fromTo(
+				secao.querySelectorAll('span'),
+				{ opacity: 0.12, filter: 'blur(6px)' },
+				{ opacity: 1, filter: 'blur(0px)', ease: 'none', stagger: 0.6, scrollTrigger: { trigger: secao.querySelector('p'), start: 'top 82%', end: 'center 46%', scrub: 0.4 } },
+			);
+			secao.querySelectorAll('.mt-frase-desenho').forEach((desenho, i) => {
+				gsap.fromTo(desenho, { yPercent: 24, rotation: i % 2 ? 9 : -9 }, { yPercent: -24, rotation: i % 2 ? -5 : 5, ease: 'none', scrollTrigger: { trigger: secao, start: 'top bottom', end: 'bottom top', scrub: 0.4 } });
+			});
+		});
+	}
+</script>
+
+<style>
+	.mt-frase {
+		display: grid;
+		place-items: center;
+		box-sizing: border-box;
+		min-height: 78svh;
+		padding: 12svh var(--mt-margem);
+		text-align: center;
+	}
+
+	.mt-frase.mt-painel { min-height: calc(100svh - 20px); }
+
+	.mt-frase p {
+		position: relative;
+		max-width: 11.5em;
+		font-size: clamp(3.1rem, 5.7vw, 7rem);
+		line-height: 1.02;
+		text-wrap: balance;
+	}
+
+	.mt-frase:not(.mt-painel) p { color: var(--mt-azul); }
+	.mt-frase span { display: inline-block; }
+
+	/* O <source> da imagem viraria mais uma linha da grade e empurraria a frase pra baixo. */
+	.mt-frase :global(picture) { display: contents; }
+	.mt-frase :global(source) { display: none; }
+
+	.mt-frase :global(.mt-frase-desenho) {
+		position: absolute;
+		width: 16vw;
+		height: 32svh;
+		object-fit: contain;
+		filter: invert(1);
+	}
+
+	.mt-frase > :global(:nth-child(1) .mt-frase-desenho) { top: 8%; left: 5%; }
+	.mt-frase > :global(:nth-child(2) .mt-frase-desenho) { top: 13%; right: 5%; }
+	.mt-frase > :global(:nth-child(3) .mt-frase-desenho) { bottom: 8%; left: 9%; }
+
+	@media (max-width: 820px) {
+		.mt-frase { min-height: 66svh; }
+		.mt-frase p { font-size: clamp(2.7rem, 13vw, 5rem); }
+		.mt-frase :global(.mt-frase-desenho) { width: 34vw; height: 19svh; }
+		.mt-frase > :global(:nth-child(1) .mt-frase-desenho) { top: 5%; left: 6%; }
+		.mt-frase > :global(:nth-child(2) .mt-frase-desenho) { top: 14%; right: 6%; }
+		.mt-frase > :global(:nth-child(3) .mt-frase-desenho) { bottom: 11%; left: 33%; }
+	}
+</style>

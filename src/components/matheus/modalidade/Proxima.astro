@@ -1,0 +1,95 @@
+---
+import Cartinha from '../Cartinha.astro';
+import type { Desenho as Nome } from '../desenhos';
+
+interface Props {
+	slug: string;
+	nome: string;
+	desenhos: Nome[];
+}
+
+const { slug, nome, desenhos } = Astro.props;
+// O principal vai na carta do meio.
+const cartas = [desenhos[1], desenhos[0], desenhos[2]];
+---
+
+<section class="mt-proxima" data-mt-botao="some">
+	<p class="mt-titulo mt-proxima-fita" aria-hidden="true">{Array.from({ length: 4 }, () => <span>Próxima <i>modalidade</i> · </span>)}</p>
+	<a class="mt-painel" href={`/matheus/${slug}`}>
+		<span class="mt-mini">Próxima modalidade</span>
+		<h2 class="mt-titulo" style={`--letras:${nome.length}`}>{nome}</h2>
+		<span class="mt-proxima-cartas" aria-hidden="true">{cartas.map((desenho) => <Cartinha desenho={desenho} sizes="(max-width: 820px) 38vw, 14vw" />)}</span>
+	</a>
+</section>
+
+<script>
+	import { gsap } from 'gsap';
+	import { ScrollTrigger } from 'gsap/ScrollTrigger';
+
+	gsap.registerPlugin(ScrollTrigger);
+
+	if (!matchMedia('(prefers-reduced-motion: reduce)').matches) {
+		const scrollTrigger = { trigger: '.mt-proxima', start: 'top bottom', end: 'bottom bottom', scrub: 0.4 };
+
+		gsap.fromTo('.mt-proxima-fita', { xPercent: -4 }, { xPercent: -26, ease: 'none', scrollTrigger });
+		gsap.fromTo('.mt-proxima-cartas > *', { yPercent: 70, rotation: 0 }, { yPercent: 0, rotation: (i) => (i - 1) * 9, ease: 'none', stagger: 0.06, scrollTrigger });
+	}
+</script>
+
+<style>
+	.mt-proxima { padding: 5svh 0 clamp(10px, 1.32vw, 24px); overflow: clip; }
+
+	.mt-proxima-fita { width: max-content; font-size: clamp(4.4rem, 9.2vw, 11rem); white-space: nowrap; }
+	.mt-proxima-fita i { color: var(--mt-marrom); font-family: var(--fonte-matheus-inclinada); font-weight: 400; }
+
+	.mt-proxima .mt-painel {
+		display: grid;
+		justify-items: center;
+		align-content: space-between;
+		min-height: 74svh;
+		margin-top: 6svh;
+		padding-top: 34px;
+		background: var(--mt-marrom);
+		text-decoration: none;
+	}
+
+	/* O link da página herda a cor do texto; este fica em cima do marrom. */
+	:global(.mt-pagina) .mt-proxima .mt-painel { color: #fff; }
+
+	.mt-proxima h2 {
+		margin-top: 0.1em;
+		font-size: min(150vw / var(--letras), 9.6vw);
+		text-align: center;
+	}
+
+	.mt-proxima-cartas { display: flex; justify-content: center; margin-top: 5svh; margin-bottom: -5svh; }
+
+	.mt-proxima-cartas > :global(*) {
+		width: clamp(140px, 14.6vw, 250px);
+		aspect-ratio: 2 / 3;
+		border-radius: 12px;
+		transform: rotate(var(--giro, 0deg));
+		box-shadow: 0 20px 40px -18px rgb(0 0 0 / 0.6);
+		transition: translate 0.5s cubic-bezier(0.2, 0.9, 0.2, 1);
+	}
+
+	.mt-proxima-cartas > :global(:nth-child(1)) { --giro: -9deg; margin: 4svh -1vw 0 0; }
+	.mt-proxima-cartas > :global(:nth-child(2)) { z-index: 1; }
+	.mt-proxima-cartas > :global(:nth-child(3)) { --giro: 9deg; margin: 4svh 0 0 -1vw; }
+
+	@media (hover: hover) {
+		.mt-proxima .mt-painel:hover .mt-proxima-cartas > :global(*) { translate: 0 -3svh; }
+	}
+
+	@media (max-width: 820px) {
+		.mt-proxima .mt-painel { min-height: 66svh; }
+		.mt-proxima h2 { max-width: 6em; font-size: clamp(3.4rem, 15.5vw, 6rem); }
+		.mt-proxima-cartas > :global(*) { width: 33vw; }
+		.mt-proxima-cartas > :global(:nth-child(1)) { margin-right: -5vw; }
+		.mt-proxima-cartas > :global(:nth-child(3)) { margin-left: -5vw; }
+	}
+
+	@media (prefers-reduced-motion: reduce) {
+		.mt-proxima-cartas > :global(*) { transition: none; }
+	}
+</style>

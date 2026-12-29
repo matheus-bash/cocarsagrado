@@ -1,0 +1,39 @@
+---
+interface Props {
+	pergunta: string;
+	resposta: string[];
+}
+
+const { pergunta, resposta } = Astro.props;
+const [primeira, ...outras] = resposta;
+---
+
+<section class="mt-painel mt-oque" data-mt-botao="claro">
+	<h2 class="mt-mini">{pergunta}</h2>
+	<p class:list={['mt-titulo', { 'mt-oque--longa': primeira.length > 190 }]}>{primeira}</p>
+	{outras.length > 0 && <div>{outras.map((paragrafo) => <p>{paragrafo}</p>)}</div>}
+</section>
+
+<style>
+	.mt-oque {
+		display: grid;
+		align-content: center;
+		justify-items: center;
+		gap: 5svh;
+		min-height: calc(100svh - 20px);
+		padding: 13svh clamp(20px, 6vw, 110px) 16svh;
+		text-align: center;
+	}
+
+	.mt-oque > .mt-titulo {
+		max-width: 21em;
+		font-size: clamp(2.05rem, 3.5vw, 4.4rem);
+		line-height: 1.08;
+		letter-spacing: -0.025em;
+		text-wrap: balance;
+	}
+
+	.mt-oque > .mt-oque--longa { max-width: 24em; font-size: clamp(1.8rem, 3vw, 3.8rem); }
+
+	.mt-oque > div { display: grid; gap: 0.8em; max-width: 40em; font-size: 1.12rem; text-wrap: pretty; }
+</style>

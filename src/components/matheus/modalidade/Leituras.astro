@@ -1,0 +1,128 @@
+---
+import { enderecoDeAgendar } from '../../../lib/agendar';
+import type { leiturasAVenda } from '../../../lib/curumirim';
+
+interface Props {
+	titulo: string;
+	leituras: Awaited<ReturnType<typeof leiturasAVenda>>;
+}
+
+const { titulo, leituras } = Astro.props;
+---
+
+<section class="mt-leituras" id="leituras" data-mt-botao="some" aria-labelledby="mt-leituras">
+	<h2 class="mt-mini" id="mt-leituras">{titulo}</h2>
+	{
+		leituras.map(({ slug, nome, entrega, texto, ficha, preco }, i) => (
+			<details class="mt-leitura" id={slug} name="leitura" open={i === 0}>
+				<summary>
+					<span class="mt-mini">{entrega}</span>
+					<h3 class="mt-titulo">{nome}</h3>
+					{preco && <strong class="mt-titulo">{preco}</strong>}
+				</summary>
+				<div>
+					<div class="mt-leitura-texto">
+						{texto.map((paragrafo) => (
+							<p>{paragrafo}</p>
+						))}
+						{ficha && <p class="mt-leitura-ficha">{ficha}</p>}
+					</div>
+					<a class="mt-botao mt-botao--claro" href={enderecoDeAgendar(slug)}>
+						Agendar
+					</a>
+				</div>
+			</details>
+		))
+	}
+</section>
+
+<script>
+	import { ligarSanfona } from './sanfona';
+
+	const secao = document.querySelector<HTMLElement>('.mt-leituras');
+
+	if (secao) {
+		ligarSanfona(secao);
+
+		// Quem chega pelo endereço de uma leitura já encontra ela aberta. A de cima fecha de uma vez, senão a página pararia no lugar errado.
+		const abrirADoEndereco = () => {
+			const leitura = location.hash.length > 1 && document.getElementById(location.hash.slice(1));
+
+			if (!(leitura instanceof HTMLDetailsElement)) return;
+
+			secao.classList.add('mt-leituras--ja');
+			leitura.open = true;
+			leitura.scrollIntoView({ behavior: 'instant' });
+			secao.classList.remove('mt-leituras--ja');
+		};
+
+		abrirADoEndereco();
+		addEventListener('hashchange', abrirADoEndereco);
+	}
+</script>
+
+<style>
+	.mt-leituras { padding: 14svh 0 10svh; scroll-margin-top: calc(var(--mt-topo) - 10svh); }
+	.mt-leituras > h2 { margin-bottom: 26px; text-align: center; }
+
+	.mt-leitura {
+		border-bottom: 1px solid var(--mt-risco);
+		scroll-margin-top: var(--mt-topo);
+		transition: background-color 0.35s, color 0.35s;
+	}
+
+	.mt-leitura:first-of-type { border-top: 1px solid var(--mt-tinta); }
+
+	.mt-leitura summary,
+	.mt-leitura > div {
+		display: grid;
+		grid-template-columns: 1fr minmax(0, 2.4fr) 1fr;
+		align-items: center;
+		gap: 12px 24px;
+		padding-inline: var(--mt-margem);
+	}
+
+	.mt-leitura summary { padding-block: clamp(16px, 2.7svh, 28px); list-style: none; cursor: pointer; }
+	.mt-leitura summary::-webkit-details-marker { display: none; }
+	.mt-leitura summary:focus-visible { outline-offset: -6px; }
+
+	.mt-leitura summary .mt-mini { color: var(--mt-marrom); }
+	.mt-leitura h3 { grid-column: 2; font-size: clamp(2.1rem, 3.6vw, 4.2rem); text-align: center; text-wrap: balance; }
+	.mt-leitura strong { font-size: clamp(1.4rem, 1.85vw, 2rem); font-weight: 500; letter-spacing: -0.02em; text-align: right; }
+
+	.mt-leitura > div { padding-bottom: clamp(24px, 4.4svh, 44px); }
+	.mt-leitura-texto { grid-column: 2; justify-self: center; max-width: 36em; font-size: 1.16rem; text-align: center; text-wrap: balance; }
+	.mt-leitura-ficha { margin-top: 0.9em; font-size: 1.0625rem; text-align: left; text-wrap: pretty; white-space: pre-line; }
+	.mt-leitura .mt-botao { justify-self: end; }
+
+	@media (min-width: 821px) {
+		.mt-leitura :is(h3, strong) { translate: var(--mt-desce); }
+	}
+
+	.mt-leitura[open] { background: var(--mt-azul); color: #fff; }
+	.mt-leitura[open] summary .mt-mini { color: inherit; }
+	.mt-leitura[open] h3 { font-family: var(--fonte-matheus-inclinada); font-style: italic; font-weight: 400; }
+
+	@media (prefers-reduced-motion: no-preference) {
+		.mt-leitura { interpolate-size: allow-keywords; }
+		.mt-leitura::details-content { block-size: 0; overflow-y: clip; transition: block-size 0.45s cubic-bezier(0.2, 0.8, 0.2, 1), content-visibility 0.45s allow-discrete; }
+		.mt-leitura[open]::details-content { block-size: auto; }
+		.mt-leituras--ja .mt-leitura::details-content { transition: none; }
+	}
+
+	@media (hover: hover) {
+		.mt-leitura:not([open]) summary:hover { color: var(--mt-azul); }
+		.mt-leitura:not([open]) summary:hover h3 { font-family: var(--fonte-matheus-inclinada); font-style: italic; font-weight: 400; }
+	}
+
+	@media (max-width: 820px) {
+		.mt-leituras { padding: 10svh 0 7svh; }
+
+		.mt-leitura summary { grid-template-columns: 1fr auto; gap: 7px 14px; padding-block: 16px 18px; }
+		.mt-leitura h3 { grid-column: 1 / -1; grid-row: 1; font-size: clamp(2rem, 9vw, 3rem); text-align: left; }
+
+		.mt-leitura > div { grid-template-columns: minmax(0, 1fr); gap: 20px; }
+		.mt-leitura-texto { grid-column: 1; justify-self: start; font-size: 1.0625rem; text-align: left; text-wrap: pretty; }
+		.mt-leitura .mt-botao { justify-self: stretch; padding-block: 0.87em 0.59em; }
+	}
+</style>

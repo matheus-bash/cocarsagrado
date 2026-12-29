@@ -1,0 +1,47 @@
+---
+import Frase from '../../components/matheus/Frase.astro';
+import AberturaDaModalidade from '../../components/matheus/modalidade/AberturaDaModalidade.astro';
+import Antes from '../../components/matheus/modalidade/Antes.astro';
+import Leituras from '../../components/matheus/modalidade/Leituras.astro';
+import OQueE from '../../components/matheus/modalidade/OQueE.astro';
+import Perguntas from '../../components/matheus/modalidade/Perguntas.astro';
+import Proxima from '../../components/matheus/modalidade/Proxima.astro';
+import { modalidades, type ModalidadeDoMatheus } from '../../components/matheus/modalidades';
+import Matheus from '../../layouts/Matheus.astro';
+import { leiturasAVenda } from '../../lib/curumirim';
+
+export function getStaticPaths() {
+	return modalidades.map((modalidade) => ({ params: { modalidade: modalidade.slug }, props: modalidade }));
+}
+
+const { slug, nome, titulo, descricao, formatos, desenhos, perguntas, leituras, antes, fecho } = Astro.props as ModalidadeDoMatheus;
+const [abertura, ...outras] = perguntas;
+const aVenda = await leiturasAVenda(leituras);
+const proxima = modalidades[(modalidades.findIndex((modalidade) => modalidade.slug === slug) + 1) % modalidades.length];
+
+const dadosDasPerguntas = JSON.stringify({
+	'@context': 'https://schema.org',
+	'@type': 'FAQPage',
+	mainEntity: [...perguntas, ...(antes?.textos.map(({ titulo, paragrafos }) => ({ pergunta: titulo, resposta: paragrafos })) ?? [])]
+		.filter(({ pergunta }) => pergunta.endsWith('?'))
+		.map(({ pergunta, resposta }) => ({
+			'@type': 'Question',
+			name: pergunta,
+			acceptedAnswer: { '@type': 'Answer', text: resposta.join('\n\n') },
+		})),
+}).replaceAll('<', '\\u003c');
+---
+
+<Matheus titulo={titulo} descricao={descricao} agendar={aVenda.length ? '#leituras' : '/matheus#cartas'}>
+	<script is:inline slot="head" type="application/ld+json" set:html={dadosDasPerguntas} />
+
+	<main>
+		<AberturaDaModalidade nome={nome} formatos={formatos} desenhos={desenhos} />
+		<OQueE {...abertura} />
+		{antes && <Antes {...antes} />}
+		{aVenda.length > 0 && <Leituras titulo={slug === 'trabalhos-espirituais' ? 'Trabalhos' : 'Leituras'} leituras={aVenda} />}
+		<Perguntas perguntas={outras} />
+		{fecho && <Frase texto={fecho} />}
+	</main>
+	<Proxima slug={proxima.slug} nome={proxima.nome} desenhos={proxima.desenhos} />
+</Matheus>
