@@ -8,6 +8,10 @@ Completa o `CLAUDE.md` da raiz. Cada item é uma armadilha em que o trabalho já
 
 - Cena presa na tela (`position: sticky`) tem altura em `lvh`, não `svh`: quando a barra do Safari encolhe, com `svh` sobra um vão embaixo (19/12/2026, print do iPhone 11).
 - `overflow-x: clip` vai também no `html`: só no `body`, o celular alarga a página com o que passa da tela, e `innerHeight` e as contas de rolagem saem erradas (19/12/2026, saída da bola).
+- Celular se confere na altura que se vê com a barra do navegador (390×664 e 375×553), não na do aparelho: em 390×844 não aparecia desenho em cima de palavra (29/12/2026, roda do Matheus).
+- Seção com `overflow: clip` esconde o que passa da largura, e a conta de rolagem de lado dá zero: medir a beirada de cada peça (29/12/2026, preço nas cartas do Matheus).
+- Fila com `scroll-snap` corre sozinha atrás de peça com `transform`: desligar o ímã enquanto elas se mexem (29/12/2026, cartas do Matheus).
+- Sanfona que fecha a de cima ao abrir a de baixo leva a tocada pra fora da tela: segurar a tocada no lugar, e conferir com `overflow-anchor: none` no `html`, que é como o Safari se comporta (29/12/2026, perguntas e "Ler mais" do Matheus).
 
 ## Cena e animação
 
@@ -20,6 +24,16 @@ Completa o `CLAUDE.md` da raiz. Cada item é uma armadilha em que o trabalho já
 - Cena ligada à rolagem se confere também subindo: o desenho da descida tocado ao contrário pode vir do lado errado, e aí a subida precisa do próprio (20/12/2026, fumaça da volta pra bola).
 - Página presa tem que mostrar algo se mexendo desde o primeiro toque, senão parece travada. No iPhone a barra à vista faz o que usa `svh` prender antes do que usa `lvh`: conferir com a tela visível menor que o palco (20/12/2026, volta de "Quem é a Camila" pra bola).
 - Rolagem rápida se confere gravando a tela (`Page.startScreencast`): `page.screenshot` com a página andando sai deslocado (19/12/2026, fumaça da bola).
+- Saída de segurança (a capa que sai sozinha se o script não vier) se prova barrando os `.js`. A da entrada nunca tinha funcionado: `-global-` em `@keyframes` é do Svelte, e `1ms` com espera longa às vezes não pega no Chrome; usar a duração inteira com `step-end` (29/12/2026, entrada dos búzios).
+- O que nasce escondido no CSS com prazo pra aparecer, o script assume assim que carrega, senão aparece antes da hora (29/12/2026, cartas do Matheus).
+- Capa por cima da página não esconde a barra de rolagem, e o arquivo que ela espera tem prazo (29/12/2026, entrada dos búzios).
+- Traço que cobre a tela se mede pela beirada inteira e se confere contando os pontos que sobram, também em tela larga (29/12/2026, canto branco na troca de página do Matheus).
+- Seção que muda de altura sozinha (leitura ou pergunta que abre) pede `ScrollTrigger.refresh(true)`, senão o que depende da rolagem age fora do lugar (29/12/2026, cor do menu do Matheus).
+- `gsap.matchMedia` desfaz os `transform` quando a largura muda, mas não as variáveis: recomeçar os dois juntos (29/12/2026, roda ao girar o celular).
+- `gsap.ticker.add` com o relógio dormindo já chama a função na mesma hora: deixar tudo pronto antes (29/12/2026, primeiro giro do mouse perdido).
+- Voltar pelo navegador devolve a página com a animação no meio do caminho: no `pageshow`, cancelar a que muda de endereço (29/12/2026, troca de página do Matheus).
+- Rolagem própria soma as frações do giro: o touchpad manda passos de 1 ou 2 px, e arredondando cada um a página não sai do lugar (29/12/2026, `probe` na página do Matheus).
+- Medida estranha tirada com várias páginas de teste abertas juntas se repete com uma só antes de virar defeito: sem placa de vídeo, algumas ficam sem desenhar quadro (29/12/2026, chegada pelo endereço da leitura).
 
 ## Desempenho
 
@@ -35,6 +49,11 @@ Completa o `CLAUDE.md` da raiz. Cada item é uma armadilha em que o trabalho já
 - O que tem que parecer tecido de verdade (brilho, dobra, sombra) vem de render ou foto, não de forma em CSS ou SVG, que sai chapada (20/12/2026, estandarte recusado do commit 428490d).
 - Imagem com sombra não termina na beirada com sombra: ela some antes, senão a beirada aparece como um risco no fundo (20/12/2026, fitas do Matheus).
 - Pedaços de imagem empilhados não se emendam a seco: em tela de escala quebrada a emenda vira um risco. O de baixo sobe por baixo do de cima, só com o que é opaco (20/12/2026, fitas do Matheus).
+- `<Picture>` com `display: contents` deixa o `<source>` virar uma linha da grade: escondê-lo (29/12/2026, frase do Matheus).
+
+## Letra
+
+- A Newsreader fica 0,14em acima do meio da própria linha: onde ela divide a faixa com outra peça, `translate: var(--mt-desce)` (29/12/2026, print das perguntas do Matheus).
 
 ## Trabalho pesado
 
