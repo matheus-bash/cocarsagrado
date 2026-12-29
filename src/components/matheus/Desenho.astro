@@ -1,0 +1,17 @@
+---
+import { Picture } from 'astro:assets';
+import { desenhos, type Desenho } from './desenhos';
+
+interface Props {
+	nome: Desenho;
+	/** A largura que ele ocupa na tela, como no `sizes` da imagem. */
+	sizes: string;
+	loading?: 'lazy' | 'eager';
+	class?: string;
+}
+
+const { nome, sizes, loading = 'lazy', class: classe } = Astro.props;
+const imagem = desenhos[nome];
+---
+
+<Picture class:list={['mt-desenho', classe]} src={imagem} alt="" formats={['avif', 'webp']} fallbackFormat="webp" widths={[180, 300, 440, 620].filter((largura) => largura < imagem.width).concat(imagem.width)} sizes={sizes} loading={loading} decoding="async" />
