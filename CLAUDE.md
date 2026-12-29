@@ -2,7 +2,7 @@
 
 Reescrita do site [cocarsagrado.com.br](https://cocarsagrado.com.br), de leituras e atendimentos espirituais com a Camila e o Matheus.
 
-- Este projeto é só o front. Os dados (leituras, agenda, pedido, cupom, pagamento) vêm da API do Curumirim (`/home/matheus/Documentos/pessoal/curumirim`); aqui não há banco nem back-end.
+- Este projeto é só o front. Os dados (leituras, agenda, pedido, cupom, pagamento) vêm da API do Curumirim (`/home/matheus/Projetos/curumirim`); aqui não há banco nem back-end.
 - O site que está no ar hoje é o de Laravel, em outro repositório.
 - A maior parte do público chega pelo celular, e SEO importa.
 - Decisão de negócio é do Matheus: dúvida de regra vira pergunta curta pra ele.

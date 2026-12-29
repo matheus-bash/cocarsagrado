@@ -60,8 +60,8 @@ A rotina do `host` e os arquivos do `thread` e do `probe` são gerais e moram em
 Uma worktree por pedido, com branch própria, saindo da `master`:
 
 ```
-P=/home/matheus/Documentos/pessoal/cocarsagrado
-W=/home/matheus/Documentos/pessoal/cocarsagrado-wt-<nome>
+P=/home/matheus/Projetos/cocarsagrado
+W=/home/matheus/Projetos/cocarsagrado-wt-<nome>
 git -C $P worktree add -q -b wt/<nome> $W master
 cp -a --reflink=auto $P/node_modules $W/node_modules
 [ -f $P/.env ] && cp -a $P/.env $W/.env
@@ -111,7 +111,7 @@ Astro 7, React 19 nas ilhas, TypeScript estrito, CSS, GSAP com ScrollTrigger. S�
 #### Limites
 
 - A pasta é uma worktree: não toque na pasta principal do projeto.
-- O dev em `http://localhost:4321` roda o código da pasta principal, não o da sua. Tela mexida, você tira os prints: suba o `npm run dev` da sua pasta em outra porta (`-- --port <n>`) e abra no navegador sem janela (Playwright em `/home/matheus/Documentos/playwright`, `channel: 'chromium'`), em 1366 e 390, com o script e os prints no scratchpad. O script confere sozinho o texto que tem de aparecer, a falta de rolagem de lado e os erros de console. Os prints quem olha é o `host`: não abra as imagens. Terminou, derrube o servidor que subiu.
+- O dev em `http://localhost:4321` roda o código da pasta principal, não o da sua. Tela mexida, você tira os prints: suba o `npm run dev` da sua pasta em outra porta (`-- --port <n>`) e abra no navegador sem janela (Playwright em `/home/matheus/Ferramentas/playwright`, `channel: 'chromium'`), em 1366 e 390, com o script e os prints no scratchpad. O script confere sozinho o texto que tem de aparecer, a falta de rolagem de lado e os erros de console. Os prints quem olha é o `host`: não abra as imagens. Terminou, derrube o servidor que subiu.
 - Não chame a API de produção do Curumirim pra gravar nada.
 
 #### Como trabalhar
