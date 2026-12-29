@@ -1,5 +1,8 @@
 ---
 import Abertura from '../../components/matheus/abertura/Abertura.astro';
+import Frase from '../../components/matheus/Frase.astro';
+import OQueFaz from '../../components/matheus/OQueFaz.astro';
+import QuemE from '../../components/matheus/QuemE.astro';
 import Roda from '../../components/matheus/roda/Roda.astro';
 import Matheus from '../../layouts/Matheus.astro';
 ---
@@ -7,6 +10,9 @@ import Matheus from '../../layouts/Matheus.astro';
 <Matheus titulo="Matheus | Cocar Sagrado" descricao="O Matheus joga búzios, lê tarot e faz trabalhos espirituais no Cocar Sagrado." agendar="#modalidades">
 	<main>
 		<Abertura />
+		<Frase texto="O búzios dá direção, não profecia." desenhos={['ofa', 'penca', 'pilao']} />
 		<Roda />
+		<QuemE />
+		<OQueFaz />
 	</main>
 </Matheus>

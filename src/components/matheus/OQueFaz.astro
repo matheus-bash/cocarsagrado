@@ -1,0 +1,146 @@
+---
+import { leiturasAVenda } from '../../lib/curumirim';
+import Cartinha from './Cartinha.astro';
+import { modalidades } from './modalidades';
+
+const contar = (quantas: number, [uma, varias]: [string, string]) => quantas > 0 && `${quantas} ${quantas === 1 ? uma : varias}`;
+
+const linhas = await Promise.all(
+	modalidades.map(async ({ slug, nome, formatos, conta, desenhos, leituras }) => ({
+		href: `/matheus/${slug}`,
+		nome,
+		formatos: formatos.filter((formato) => !/\d/.test(formato)),
+		conta: contar((await leiturasAVenda(leituras)).length, conta),
+		desenhos: [desenhos[0], slug === 'jogo-de-buzios' ? desenhos[2] : desenhos[1]],
+	})),
+);
+---
+
+<section class="mt-faz" id="modalidades" aria-labelledby="mt-faz">
+	<h2 class="mt-mini" id="mt-faz">O que o Matheus faz</h2>
+	<ul>
+		{
+			linhas.map(({ href, nome, formatos, conta, desenhos }) => (
+				<li>
+					<a class="mt-faz-linha" href={href}>
+						<span class="mt-faz-formatos">
+							{formatos.map((formato) => <span class="mt-mini">{formato}</span>)}
+						</span>
+						<h3 class="mt-titulo">{nome}</h3>
+						<span class="mt-mini mt-faz-conta">{conta}</span>
+						{desenhos.map((desenho) => <Cartinha class="mt-faz-carta" desenho={desenho} sizes="(max-width: 820px) 24vw, 12vw" />)}
+					</a>
+				</li>
+			))
+		}
+	</ul>
+</section>
+
+<script>
+	// Sem mouse, acende a linha que está passando pelo meio da tela.
+	const linhas = document.querySelectorAll('.mt-faz-linha');
+
+	if (!matchMedia('(hover: hover)').matches) {
+		const vigia = new IntersectionObserver((mudancas) => mudancas.forEach(({ target, isIntersecting }) => target.classList.toggle('mt-acesa', isIntersecting)), {
+			rootMargin: '-47% 0px -53% 0px',
+		});
+
+		linhas.forEach((linha) => vigia.observe(linha));
+	}
+</script>
+
+<style>
+	.mt-faz { padding: 15svh 0 18svh; }
+	.mt-faz h2 { margin-bottom: 26px; text-align: center; }
+	.mt-faz ul { border-top: 1px solid var(--mt-tinta); }
+	.mt-faz li { border-bottom: 1px solid var(--mt-risco); }
+
+	.mt-faz-linha {
+		position: relative;
+		display: grid;
+		grid-template-columns: 1fr auto 1fr;
+		align-items: center;
+		min-height: max(19svh, 130px);
+		padding: 0 var(--mt-margem);
+		text-decoration: none;
+		transition: color 0.3s;
+	}
+
+	.mt-faz-linha::before {
+		content: '';
+		position: absolute;
+		inset: -1px 0;
+		background: var(--mt-azul);
+		clip-path: inset(50% 0);
+		transition: clip-path 0.5s cubic-bezier(0.2, 0.8, 0.2, 1);
+	}
+
+	.mt-faz-linha > * { position: relative; }
+
+	.mt-faz h3 {
+		font-size: clamp(2.5rem, 5vw, 6rem);
+		text-align: center;
+		text-transform: uppercase;
+	}
+
+	.mt-faz-formatos { display: flex; flex-wrap: wrap; gap: 7px; transition: opacity 0.3s; }
+	.mt-faz-formatos span { padding: 0.5em 1em; border: 1px solid; border-radius: 2em; color: var(--mt-marrom); font-size: 0.74rem; }
+	.mt-faz-conta { color: var(--mt-marrom); text-align: right; transition: opacity 0.3s; }
+
+	/* Uma carta de cada lado do nome, encostada nele do tamanho que ele tiver. */
+	.mt-faz-linha > :global(.mt-faz-carta) {
+		position: absolute;
+		grid-column: 1 / 2;
+		top: 50%;
+		right: max(1.4vw, 10px);
+		width: clamp(120px, 11vw, 190px);
+		height: 23svh;
+		min-height: 160px;
+		font-size: 0.9rem;
+		translate: 0 -50%;
+		rotate: 40deg;
+		scale: 0;
+		transition: scale 0.35s cubic-bezier(0.5, 0, 0.8, 0.3), rotate 0.35s;
+	}
+
+	.mt-faz-linha > :global(.mt-faz-carta:last-child) { grid-column: 3 / 4; right: auto; left: max(1.4vw, 10px); }
+
+	.mt-faz-linha:is(.mt-acesa, :focus-visible) { z-index: 1; color: #fff; outline: 0; }
+	.mt-faz-linha:is(.mt-acesa, :focus-visible)::before { clip-path: inset(0); }
+	.mt-faz-linha:is(.mt-acesa, :focus-visible) h3 { font-family: var(--fonte-matheus-inclinada); font-style: italic; font-weight: 400; }
+	.mt-faz-linha:is(.mt-acesa, :focus-visible) :is(.mt-faz-formatos, .mt-faz-conta) { opacity: 0; }
+	.mt-faz-linha:is(.mt-acesa, :focus-visible) :global(.mt-faz-carta) { rotate: -5deg; scale: 1; transition: scale 0.6s cubic-bezier(0.16, 1.2, 0.3, 1), rotate 0.6s cubic-bezier(0.16, 1.2, 0.3, 1); }
+	.mt-faz-linha:is(.mt-acesa, :focus-visible) > :global(.mt-faz-carta:last-child) { rotate: 5deg; }
+
+	@media (hover: hover) {
+		.mt-faz-linha:hover { z-index: 1; color: #fff; }
+		.mt-faz-linha:hover::before { clip-path: inset(0); }
+		.mt-faz-linha:hover h3 { font-family: var(--fonte-matheus-inclinada); font-style: italic; font-weight: 400; }
+		.mt-faz-linha:hover :is(.mt-faz-formatos, .mt-faz-conta) { opacity: 0; }
+		.mt-faz-linha:hover :global(.mt-faz-carta) { rotate: -5deg; scale: 1; transition: scale 0.6s cubic-bezier(0.16, 1.2, 0.3, 1), rotate 0.6s cubic-bezier(0.16, 1.2, 0.3, 1); }
+		.mt-faz-linha:hover > :global(.mt-faz-carta:last-child) { rotate: 5deg; }
+	}
+
+	@media (max-width: 820px) {
+		.mt-faz { padding: 11svh 0 13svh; }
+
+		.mt-faz-linha {
+			justify-items: center;
+			align-content: center;
+			gap: 12px 0;
+			min-height: 184px;
+			overflow: clip;
+		}
+
+		.mt-faz-linha > * { grid-column: 2; }
+
+		.mt-faz h3 { max-width: 6.4em; font-size: clamp(2.3rem, 11vw, 4.4rem); }
+		.mt-faz-formatos { justify-content: center; }
+		.mt-faz-conta { text-align: center; }
+		.mt-faz-linha > :global(.mt-faz-carta) { width: 24vw; height: 142px; min-height: 0; font-size: 0.72rem; }
+	}
+
+	@media (prefers-reduced-motion: reduce) {
+		.mt-faz *, .mt-faz *::before { transition: none !important; }
+	}
+</style>
