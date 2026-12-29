@@ -1,0 +1,225 @@
+---
+import { enderecoDeAgendar } from '../../../lib/agendar';
+import Cartinha from '../Cartinha.astro';
+import Desenho from '../Desenho.astro';
+import type { cartasAVenda } from './situacoes';
+
+interface Props {
+	cartas: Awaited<ReturnType<typeof cartasAVenda>>;
+}
+
+const { cartas } = Astro.props;
+const doMeio = Math.floor((cartas.length - 1) / 2);
+---
+
+<section class="mt-cartas" id="cartas" data-mt-topo="marrom" data-mt-botao="some" aria-labelledby="mt-cartas">
+	<h2 class="mt-titulo" id="mt-cartas">O que te trouxe aqui?</h2>
+
+	<div class="mt-cartas-mao" role="tablist" aria-labelledby="mt-cartas">
+		{
+			cartas.map(({ nome, desenho, leitura }, i) => (
+				<button
+					class="mt-carta"
+					type="button"
+					role="tab"
+					id={`carta-${leitura.slug}`}
+					aria-controls={`resposta-${leitura.slug}`}
+					aria-selected={i === doMeio ? 'true' : 'false'}
+					tabindex={i === doMeio ? 0 : -1}
+					style={`--n:${i - doMeio}`}
+				>
+					<span class="mt-carta-giro">
+						<Cartinha class="mt-carta-frente" desenho={desenho} legenda={nome} sizes="(max-width: 820px) 50vw, 14vw" />
+						<span class="mt-carta-verso" aria-hidden="true">
+							<Desenho nome="serpentes" sizes="(max-width: 820px) 40vw, 11vw" />
+						</span>
+					</span>
+				</button>
+			))
+		}
+	</div>
+
+	<div class="mt-cartas-respostas">
+		{
+			cartas.map(({ leitura }, i) => (
+				<div class="mt-resposta" role="tabpanel" id={`resposta-${leitura.slug}`} aria-labelledby={`carta-${leitura.slug}`} data-aberta={i === doMeio ? '' : undefined}>
+					<div>
+						<h3 class="mt-titulo">{leitura.nome}</h3>
+						<p>{leitura.texto[0]}</p>
+					</div>
+					{leitura.preco && <strong class="mt-titulo">{leitura.preco}</strong>}
+					<a href={leitura.pagina}>Ler mais</a>
+					<a class="mt-botao mt-botao--claro" href={enderecoDeAgendar(leitura.slug)}>
+						Agendar
+					</a>
+				</div>
+			))
+		}
+	</div>
+</section>
+
+<script>
+	import { ligarCartas } from './cartas';
+
+	const secao = document.querySelector<HTMLElement>('.mt-cartas');
+
+	if (secao) ligarCartas(secao);
+</script>
+
+<style>
+	.mt-cartas {
+		--altura: min(43svh, 27vw);
+
+		display: grid;
+		grid-template: auto 1fr auto / minmax(0, 1fr);
+		box-sizing: border-box;
+		min-height: 100svh;
+		padding: calc(var(--mt-topo) + 3.4svh) var(--mt-margem) clamp(22px, 4.4svh, 44px);
+		overflow: clip;
+		background: var(--mt-marrom);
+		color: #fff;
+	}
+
+	.mt-cartas h2 {
+		font-size: clamp(2.4rem, 4.6vw, 5rem);
+		font-family: var(--fonte-matheus-inclinada);
+		font-style: italic;
+		font-weight: 400;
+		text-align: center;
+	}
+
+	.mt-cartas-mao {
+		display: flex;
+		align-items: center;
+		justify-content: center;
+		gap: 1.3vw;
+		/* A escolhida sobe e as das pontas descem: o lugar delas fica guardado aqui. */
+		padding: 4.6svh 0 8svh;
+		perspective: 1600px;
+	}
+
+	.mt-carta {
+		flex: none;
+		width: calc(var(--altura) * 0.64);
+		height: var(--altura);
+		padding: 0;
+		border: 0;
+		background: none;
+		font: inherit;
+		font-size: clamp(0.95rem, 1.35vw, 1.4rem);
+		cursor: pointer;
+		rotate: calc(var(--n) * 3.4deg);
+		translate: 0 calc(var(--n) * var(--n) * 1.5svh);
+		transform-style: preserve-3d;
+	}
+
+	.mt-carta:focus-visible { outline: 0; }
+	.mt-carta:focus-visible .mt-carta-giro { outline: 2px solid #fff; outline-offset: 6px; border-radius: 12px; }
+
+	.mt-carta-giro {
+		position: relative;
+		display: block;
+		height: 100%;
+		transform-style: preserve-3d;
+	}
+
+	.mt-carta :global(.mt-carta-frente),
+	.mt-carta-verso {
+		position: absolute;
+		inset: 0;
+		backface-visibility: hidden;
+		transition: translate 0.5s cubic-bezier(0.2, 0.9, 0.2, 1), scale 0.5s cubic-bezier(0.2, 0.9, 0.2, 1), box-shadow 0.5s;
+		box-shadow: 0 14px 30px -14px rgb(0 0 0 / 0.55);
+	}
+
+	.mt-carta-verso {
+		display: grid;
+		place-items: center;
+		box-sizing: border-box;
+		padding: 16%;
+		border: 0.5em solid #fff;
+		border-radius: 0.7em;
+		background: var(--mt-azul);
+		transform: rotateY(180deg);
+	}
+
+	.mt-carta-verso :global(.mt-desenho) { display: block; width: 100%; height: auto; filter: invert(1); }
+
+	.mt-carta[aria-selected='true'] { z-index: 2; }
+	.mt-carta[aria-selected='true'] :global(.mt-carta-frente) { scale: 1.09; translate: 0 -2.4svh; box-shadow: 0 30px 54px -18px rgb(0 0 0 / 0.75); }
+
+	.mt-cartas-respostas { display: grid; grid-template-columns: minmax(0, 1fr); border-top: 1px solid rgb(255 255 255 / 0.55); }
+
+	.mt-resposta {
+		grid-area: 1 / 1;
+		display: grid;
+		grid-template-columns: 1fr auto auto auto;
+		align-items: center;
+		gap: 10px clamp(20px, 2.6vw, 44px);
+		padding-top: 18px;
+		opacity: 0;
+		visibility: hidden;
+		transition: opacity 0.25s, visibility 0s 0.25s;
+	}
+
+	.mt-resposta[data-aberta] { opacity: 1; visibility: visible; transition: opacity 0.5s 0.12s; }
+
+	.mt-resposta h3 { font-size: clamp(1.7rem, 2.6vw, 2.9rem); }
+	.mt-resposta p { margin-top: 0.35em; max-width: 44em; }
+	.mt-resposta strong { font-size: 1.6rem; font-weight: 500; letter-spacing: -0.02em; white-space: nowrap; translate: var(--mt-desce); }
+	.mt-resposta > a:not(.mt-botao) { font-weight: 600; text-underline-offset: 0.25em; white-space: nowrap; }
+
+	/* Até o script dar as cartas elas não aparecem; se ele não vier, aparecem abertas. */
+	@media (scripting: enabled) and (prefers-reduced-motion: no-preference) {
+		.mt-cartas-mao { animation: mt-esperar 6s step-end; }
+	}
+
+	@keyframes mt-esperar { from { opacity: 0; } to { opacity: 1; } }
+
+	@media (hover: hover) {
+		.mt-carta[aria-selected='false']:hover :global(.mt-carta-frente) { translate: 0 -1.6svh; }
+	}
+
+	/* No celular é uma fila que corre com o dedo: a do meio é a escolhida. */
+	@media (max-width: 820px) {
+		.mt-cartas { --altura: min(36svh, 84vw); padding-inline: 0; }
+		.mt-cartas h2 { padding-inline: 20px; font-size: clamp(2.3rem, 10.4vw, 4rem); }
+
+		.mt-cartas-mao {
+			gap: 0;
+			justify-content: start;
+			padding: 5svh calc(50vw - var(--altura) * 0.32);
+			overflow-x: auto;
+			overflow-y: clip;
+			scroll-snap-type: x mandatory;
+			scrollbar-width: none;
+			overscroll-behavior-x: contain;
+		}
+
+		.mt-carta {
+			margin-right: 4vw;
+			font-size: 1.25rem;
+			scroll-snap-align: center;
+			rotate: calc(var(--n) * 5deg);
+			translate: 0 calc(var(--n) * var(--n) * 2.4svh);
+		}
+
+		.mt-carta:last-child { margin-right: 0; }
+
+		.mt-cartas-respostas { margin-inline: 20px; }
+
+		/* O preço fica em cima do "Ler mais", e o botão ao lado dos dois. */
+		.mt-resposta { grid-template-columns: minmax(0, 1fr) auto; align-content: start; row-gap: 4px; }
+		.mt-resposta > div { grid-column: 1 / -1; margin-bottom: 8px; }
+		.mt-resposta h3 { font-size: 1.95rem; }
+		.mt-resposta p { min-height: 4.2em; }
+		.mt-resposta strong { font-size: 1.2rem; white-space: normal; }
+		.mt-resposta > a { grid-column: 1; justify-self: start; }
+		.mt-resposta .mt-botao { grid-area: 2 / 2; }
+		.mt-resposta:has(strong) .mt-botao { grid-row: 2 / span 2; }
+	}
+
+	@media (prefers-reduced-motion: reduce) {
+		.mt-cartas * { transition: none !important; }
+	}
+</style>
