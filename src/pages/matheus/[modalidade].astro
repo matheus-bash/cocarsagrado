@@ -32,7 +32,7 @@ const dadosDasPerguntas = JSON.stringify({
 }).replaceAll('<', '\\u003c');
 ---
 
-<Matheus titulo={titulo} descricao={descricao} agendar={aVenda.length ? '#leituras' : '/matheus#cartas'}>
+<Matheus titulo={titulo} descricao={descricao} nome={nome} agendar={aVenda.length ? '#leituras' : '/matheus#cartas'}>
 	<script is:inline slot="head" type="application/ld+json" set:html={dadosDasPerguntas} />
 
 	<main>

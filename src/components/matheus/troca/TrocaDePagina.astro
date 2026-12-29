@@ -1,0 +1,58 @@
+---
+interface Props {
+	nome: string;
+}
+
+const { nome } = Astro.props;
+---
+
+<div class="mt-troca" aria-hidden="true">
+	<svg><path></path></svg>
+	<p class="mt-titulo"><span>{nome}</span></p>
+</div>
+
+<script>
+	import { ligarTroca } from './troca';
+
+	ligarTroca(document.querySelector<HTMLElement>('.mt-troca')!);
+</script>
+
+<style>
+	.mt-troca {
+		position: fixed;
+		z-index: 60;
+		inset: 0;
+		display: grid;
+		place-items: center;
+		overflow: hidden;
+		color: #fff;
+		visibility: hidden;
+	}
+
+	.mt-troca svg { position: absolute; inset: 0; width: 100%; height: 100%; }
+
+	.mt-troca path {
+		fill: none;
+		stroke: var(--mt-azul);
+		stroke-linecap: round;
+		stroke-linejoin: round;
+	}
+
+	/* A folga embaixo e em cima é pra perna e o acento da letra não serem cortados. */
+	.mt-troca p {
+		position: relative;
+		overflow: hidden;
+		padding: 0.12em 5vw 0.24em;
+		font-size: clamp(3rem, 9vw, 9.5rem);
+		text-align: center;
+	}
+
+	.mt-troca span { display: block; }
+
+	.mt-troca--indo { visibility: visible; }
+
+	/* Quem chega pelo traço já encontra a tela azul com o nome. Se o script não vier, ela sai sozinha. */
+	:global(.mt-chegando) .mt-troca { background: var(--mt-azul); animation: mt-descobrir 7s step-end forwards; visibility: visible; }
+
+	@keyframes mt-descobrir { to { visibility: hidden; } }
+</style>

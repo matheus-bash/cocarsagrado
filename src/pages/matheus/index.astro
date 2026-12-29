@@ -11,7 +11,7 @@ import Matheus from '../../layouts/Matheus.astro';
 const cartas = await cartasAVenda();
 ---
 
-<Matheus titulo="Matheus | Cocar Sagrado" descricao="O Matheus joga búzios, lê tarot e faz trabalhos espirituais no Cocar Sagrado." agendar={cartas.length ? '#cartas' : '#modalidades'}>
+<Matheus titulo="Matheus | Cocar Sagrado" descricao="O Matheus joga búzios, lê tarot e faz trabalhos espirituais no Cocar Sagrado." nome="Matheus" agendar={cartas.length ? '#cartas' : '#modalidades'}>
 	<main>
 		<Abertura />
 		<Frase texto="O búzios dá direção, não profecia." desenhos={['ofa', 'penca', 'pilao']} />
