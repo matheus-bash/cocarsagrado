@@ -11,9 +11,11 @@ interface Props {
 	nome: string;
 	/** Pra onde o botão fixo de agendar leva. */
 	agendar: string;
+	/** A página abre com os búzios caindo. */
+	entrada?: boolean;
 }
 
-const { titulo, descricao, nome, agendar } = Astro.props;
+const { titulo, descricao, nome, agendar, entrada = false } = Astro.props;
 ---
 
 <!doctype html>
@@ -29,18 +31,20 @@ const { titulo, descricao, nome, agendar } = Astro.props;
 		<Font cssVariable="--fonte-matheus" preload={[{ weight: '400', style: 'normal' }]} />
 		<Font cssVariable="--fonte-matheus-inclinada" />
 		<Font cssVariable="--fonte-matheus-texto" preload />
-		{/* Antes da primeira pintura: a página nasce coberta quando vem o traço da troca. */}
-		<script is:inline>
+		{/* Antes da primeira pintura: a página nasce coberta quando vem o traço da troca ou os búzios da entrada. */}
+		<script is:inline define:vars={{ entrada }}>
 			if (!matchMedia('(prefers-reduced-motion: reduce)').matches) {
 				try {
 					const { classList } = document.documentElement;
 					if (Date.now() - Number(sessionStorage.getItem('mt-troca')) < 15000) classList.add('mt-chegando');
+					else if (entrada && !sessionStorage.getItem('mt-entrada')) classList.add('mt-entrando');
 				} catch {}
 			}
 		</script>
 		<slot name="head" />
 	</head>
 	<body class="mt-pagina">
+		<slot name="entrada" />
 		<Topo />
 		<slot />
 		<Rodape />

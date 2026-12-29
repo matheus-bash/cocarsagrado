@@ -2,6 +2,7 @@
 import Abertura from '../../components/matheus/abertura/Abertura.astro';
 import Cartas from '../../components/matheus/cartas/Cartas.astro';
 import { cartasAVenda } from '../../components/matheus/cartas/situacoes';
+import Entrada from '../../components/matheus/entrada/Entrada.astro';
 import Frase from '../../components/matheus/Frase.astro';
 import OQueFaz from '../../components/matheus/OQueFaz.astro';
 import QuemE from '../../components/matheus/QuemE.astro';
@@ -11,7 +12,8 @@ import Matheus from '../../layouts/Matheus.astro';
 const cartas = await cartasAVenda();
 ---
 
-<Matheus titulo="Matheus | Cocar Sagrado" descricao="O Matheus joga búzios, lê tarot e faz trabalhos espirituais no Cocar Sagrado." nome="Matheus" agendar={cartas.length ? '#cartas' : '#modalidades'}>
+<Matheus titulo="Matheus | Cocar Sagrado" descricao="O Matheus joga búzios, lê tarot e faz trabalhos espirituais no Cocar Sagrado." nome="Matheus" agendar={cartas.length ? '#cartas' : '#modalidades'} entrada>
+	<Entrada slot="entrada" />
 	<main>
 		<Abertura />
 		<Frase texto="O búzios dá direção, não profecia." desenhos={['ofa', 'penca', 'pilao']} />

@@ -1,0 +1,46 @@
+---
+import desenho from '../../../assets/matheus/buzio-da-entrada.webp';
+
+/** Por onde o preto se abre, em porcentagem da tela: a linha entra por cima, faz um S e sai por baixo. */
+const linha = 'M66 -14C20 2 30 36 50 50S80 98 34 114';
+const metades = [`${linha}H-100V-14Z`, `${linha}H200V-14Z`];
+---
+
+<div class="mt-entrada" aria-hidden="true">
+	{/* De baixo pra cima: o azul, o preto, o pedaço da linha que ainda não se abriu e os búzios de cada lado. */}
+	{['mt-entrada-azul', 'mt-entrada-preto'].flatMap((cor) => metades.map((metade) => (
+		<svg class={cor} viewBox="0 0 100 100" preserveAspectRatio="none"><path d={metade} /></svg>
+	)))}
+	<svg class="mt-entrada-linha" viewBox="0 0 100 100" preserveAspectRatio="none"><path d={linha} pathLength="1" /></svg>
+	<canvas class="mt-entrada-buzios"></canvas>
+	<canvas class="mt-entrada-buzios"></canvas>
+	<canvas class="mt-entrada-cena"></canvas>
+	{/* Escondida a entrada, ele nem baixa. */}
+	<img src={desenho.src} alt="" loading="lazy" />
+</div>
+
+<script>
+	import { ligarEntrada } from './entrada';
+
+	ligarEntrada(document.querySelector<HTMLElement>('.mt-entrada')!);
+</script>
+
+<style>
+	.mt-entrada {
+		position: fixed;
+		z-index: 70;
+		inset: 0 0 auto;
+		display: none;
+		height: 100lvh;
+		overflow: hidden;
+		touch-action: none;
+	}
+
+	/* Se o script não vier, o preto sai sozinho. */
+	:global(.mt-entrando) .mt-entrada { display: block; animation: mt-descobrir 9s step-end forwards; }
+
+	.mt-entrada > :is(svg, canvas) { position: absolute; inset: 0; width: 100%; height: 100%; }
+	.mt-entrada-azul { fill: var(--mt-azul); }
+	.mt-entrada-linha { fill: none; stroke: #000; stroke-width: 1.8; stroke-dasharray: 1; }
+	.mt-entrada img { position: absolute; width: 1px; opacity: 0; }
+</style>
