@@ -1,0 +1,114 @@
+---
+import { getImage } from 'astro:assets';
+import { desenhos, type Desenho } from './desenhos';
+import { paginas } from './paginas';
+
+// Os desenhos que enchem as letras do nome: largura e lugar, em relação à largura da tela.
+const cheias: [Desenho, number, string][] = [
+	['ervas', 17, '0 50%'],
+	['omolu', 13, '16% 40%'],
+	['buzio', 17, '29% 60%'],
+	['exu', 12, '43% 45%'],
+	['penca', 18, '58% 40%'],
+	['pilao', 12, '71% 50%'],
+	['caracol', 19, '85% 60%'],
+	['louco', 14, '100% 45%'],
+];
+const imagens = await Promise.all(cheias.map(([nome]) => getImage({ src: desenhos[nome], width: Math.min(440, desenhos[nome].width), format: 'webp' })));
+const enchimento = [
+	`--imagens:${imagens.map(({ src }) => `url(${src})`)}`,
+	`--larguras:${cheias.map(([, largura]) => `${largura}vw`)}`,
+	`--lugares:${cheias.map(([, , lugar]) => lugar)}`,
+].join(';');
+---
+
+<footer class="mt-rodape" data-mt-topo="azul" data-mt-botao="some">
+	<nav class="mt-titulo" aria-label="Mais páginas">
+		{paginas.slice(1).map(({ href, nome }) => <a href={href}>{nome}</a>)}
+		<a href="/camila">Camila</a>
+	</nav>
+	<div class="mt-rodape-contato">
+		<p class="mt-mini">Contato</p>
+		<a href="https://www.instagram.com/vozdosodus/">Instagram @vozdosodus</a>
+		<a href="https://wa.me/5527998528483">WhatsApp</a>
+		<p>Cocar Sagrado, desde 2019</p>
+	</div>
+	<p class="mt-rodape-nome" style={enchimento} aria-hidden="true">Matheus</p>
+</footer>
+
+<script>
+	const nome = document.querySelector<HTMLElement>('.mt-rodape-nome')!;
+
+	// Os desenhos das letras só baixam quando o rodapé está chegando.
+	new IntersectionObserver(
+		([{ isIntersecting }], vigia) => {
+			if (!isIntersecting) return;
+
+			vigia.disconnect();
+			nome.classList.add('mt-rodape-nome--cheio');
+		},
+		{ rootMargin: '900px' },
+	).observe(nome);
+</script>
+
+<style>
+	.mt-rodape {
+		display: grid;
+		grid-template-columns: 1fr auto;
+		align-content: space-between;
+		gap: 40px var(--mt-margem);
+		box-sizing: border-box;
+		min-height: 100svh;
+		padding: calc(var(--mt-topo) + 40px) var(--mt-margem) clamp(24px, 7svh, 64px);
+		background: var(--mt-azul);
+		color: #fff;
+	}
+
+	.mt-rodape nav { display: grid; justify-items: start; font-size: clamp(2.4rem, 3.4vw, 4rem); line-height: 1.08; }
+	.mt-rodape a { text-decoration: none; }
+
+	.mt-rodape-contato { display: grid; justify-items: start; align-content: start; gap: 0.45em; }
+	.mt-rodape-contato .mt-mini { opacity: 0.65; }
+
+	.mt-rodape :is(nav, .mt-rodape-contato) a {
+		background: linear-gradient(currentColor, currentColor) 0 94% / 0 1px no-repeat;
+		transition: background-size 0.45s cubic-bezier(0.2, 0.8, 0.2, 1);
+	}
+
+	.mt-rodape-contato a { background-size: 100% 1px; }
+
+	.mt-rodape-nome {
+		grid-column: 1 / -1;
+		/* A letra vai de margem a margem. */
+		margin-inline: calc(var(--mt-margem) * -1);
+		padding-bottom: 0.06em;
+		color: #fff;
+		font-family: var(--fonte-matheus);
+		font-size: 18.4vw;
+		font-weight: 500;
+		line-height: 0.86;
+		letter-spacing: -0.02em;
+		text-align: center;
+		text-transform: uppercase;
+	}
+
+	.mt-rodape-nome--cheio {
+		background-color: #fff;
+		background-image: var(--imagens);
+		background-position: var(--lugares);
+		background-repeat: no-repeat;
+		background-size: var(--larguras);
+		background-clip: text;
+		color: transparent;
+	}
+
+	@media (hover: hover) {
+		.mt-rodape nav a:hover { background-size: 100% 1px; }
+	}
+
+	@media (max-width: 820px) {
+		.mt-rodape { grid-template-columns: 1fr; padding-top: calc(var(--mt-topo) + 28px); }
+		.mt-rodape-contato { font-size: 1.1rem; }
+		.mt-rodape-contato a { padding-block: 0.2em; }
+	}
+</style>
